@@ -11,6 +11,8 @@ from pydantic import BaseModel
 
 from backend import demo, guardrails
 from backend.database import DatabaseUnavailable, read_schema
+from backend.model import ChatModel, ModelConfigurationError, ModelTimeout, ModelUnavailable
+from backend.pipeline import UnsupportedQuestion, answer_question
 from backend.questions import Answer, Question
 from data import AS_OF, database_path
 
@@ -35,8 +37,9 @@ def error(status: int, code: str, message: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code, "message": message})
 
 
-def create_app(path: Path) -> FastAPI:
+def create_app(path: Path, *, demo_only: bool = False) -> FastAPI:
     app = FastAPI(title="AskLedger")
+    model = None if demo_only else ChatModel.from_env()
 
     @app.exception_handler(DatabaseUnavailable)
     async def database_unavailable(request, exc):
@@ -66,26 +69,37 @@ def create_app(path: Path) -> FastAPI:
     @app.get("/examples")
     def examples() -> Examples:
         return Examples(
-            mode="demo",
+            mode="model" if model else "demo",
             questions=list(demo.EXAMPLES),
-            guardrail_example=demo.GUARDRAIL_EXAMPLE,
+            guardrail_example=None if model else demo.GUARDRAIL_EXAMPLE,
         )
 
     @app.post("/ask")
     def ask(request: Question) -> Answer:
-        read_schema(path)
-        proposal = demo.lookup(request.question)
-        if proposal is None:
-            raise error(422, "demo_question_unknown", "Choose a bundled question in demo mode.")
         try:
-            result = guardrails.execute_query(path, proposal.sql)
+            return answer_question(path, request.question, model)
+        except UnsupportedQuestion:
+            if model is None:
+                raise error(
+                    422, "demo_question_unknown", "Choose a bundled question in demo mode."
+                ) from None
+            raise error(
+                422, "unsupported_question", "Ask about the available synthetic data."
+            ) from None
+        except ModelConfigurationError:
+            raise error(503, "model_configuration", "Check LLM_MODEL and LLM_BASE_URL.") from None
+        except ModelTimeout:
+            raise error(504, "model_timeout", "The model timed out.") from None
+        except ModelUnavailable:
+            raise error(
+                502, "model_unavailable", "The model did not return a usable response."
+            ) from None
         except guardrails.QueryTimeout as exc:
             raise error(504, "query_timeout", str(exc)) from None
         except guardrails.QueryRejected as exc:
             raise error(422, "query_rejected", str(exc)) from None
         except guardrails.InvalidQuery as exc:
             raise error(422, "invalid_query", str(exc)) from None
-        return Answer(result.sql, result.columns, result.rows, proposal.explanation, "demo", 1)
 
     return app
 

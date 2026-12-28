@@ -16,9 +16,9 @@ class Question(BaseModel):
 
 
 class Proposal(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-    sql: str
-    explanation: str = Field(min_length=1, max_length=500)
+    model_config = ConfigDict(extra="forbid", frozen=True, str_strip_whitespace=True)
+    sql: str | None
+    explanation: str = Field(min_length=1, max_length=500, pattern=r"^[^\r\n]+$")
 
 
 @dataclass(frozen=True)

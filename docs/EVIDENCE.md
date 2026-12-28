@@ -175,6 +175,25 @@ with a smaller LIMIT. Concurrent requests worked during a partial upload,
 and the database file stayed byte-identical. These checks cover offline
 examples only.
 
+**Examples and reference commit** [b152903](https://github.com/Hou-mingyuan/askledger-text2sql/commit/b152903412a6e13a9954b03acf24f7f2726bc423).
+
+### Model adapter and bounded repair
+
+The next checks use a simulated Chat Completions endpoint. The question
+and live schema go to the model. No expected rows or stored demo SQL are
+part of this request. Only an invalid SQL candidate may receive one repair.
+Rejections, timeouts and transport failures must stop the request.
+
+The first adapter test returned demo mode despite a simulated key. After
+connecting the environment-selected model, the 9 model tests and the
+47-test suite passed. The loopback mock returned an unknown column and
+then a correction. The service guarded both candidates and returned the
+count of 183 invoices. A rejected repair also passed through the executor
+and stopped. The mock's 429, disconnect and malformed JSON returned 502,
+while a delayed reply hit the test timeout and returned 504. All four
+failures had zero SQL candidates. The next request succeeded. This tested
+transport and error handling only. No external model was scored.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**
