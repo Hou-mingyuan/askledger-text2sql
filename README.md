@@ -19,25 +19,45 @@ instead of trusted.
 
 ## How it works
 
-1. The user asks a question in English (e.g. "Which suppliers have the most
-   overdue invoices this quarter?").
-2. The backend reads the database schema and prompts an LLM to produce SQL.
-3. The SQL passes a guardrail layer: single `SELECT` only, table allowlist,
-   no DDL/DML, forced `LIMIT`, query timeout.
-4. The query runs against a seeded SQLite database (synthetic data only).
-5. The UI shows the SQL, the result table, a simple chart, and a one-line
-   explanation. If the SQL errors, the backend retries once with the error
-   fed back to the model.
-6. **Demo mode:** with no API key configured, bundled example questions are
-   answered from precomputed SQL, so the live demo works for anyone.
+1. Choose a question from `GET /examples`, such as “Which suppliers have the
+   most overdue invoices?” Send it to `POST /ask` in the JSON field `question`.
+2. With no API key, the backend looks up SQL for a bundled question. With a
+   configured model, it sends the question and live schema to the provider.
+3. Every candidate goes through the same read-only SQLite executor. It allows
+   one `SELECT` over five synthetic tables, checks functions, caps results at
+   100 rows and enforces a one-second execution deadline.
+4. The model can correct a SQL error once. The executor checks the correction
+   again. A policy rejection or timeout ends the request immediately.
+5. The response includes the executed SQL, columns, rows, a short explanation,
+   the mode, the attempt count and the snapshot date.
+
+## Evaluation on the 2026-12-28 snapshot
+
+| Mode | Result | What it measures |
+| --- | --- | --- |
+| Offline demo | **20/20 (100%)**, 0 failures | Bundled SQL matched all 174 expected rows across the 20 examples. |
+| Model | **Unmeasured** | No application API key was configured. Simulated responses only exercised the integration. |
+
+After [installing the backend and seeding the database](AGENTS.md#commands-fill-in-as-they-land),
+run `python -m eval.run --mode demo`. This stays offline even when a key is set.
+The [questions and expected rows](eval/questions.json) are checked against
+[independent Python calculations](eval/reference.py). The scorer checks full
+rows, including duplicates, and the requested ranking. Aliases and a consistent
+change in column order are allowed. See the [per-question report](docs/evidence/step-2-evaluation.txt).
+
+To evaluate generation, set `LLM_API_KEY` and `LLM_MODEL` in the process
+environment. Set `LLM_BASE_URL` for a compatible Chat Completions service
+that supports JSON mode. Running `python -m eval.run --mode model` sends the
+20 questions and schema to that service and may incur charges. A completed
+run reports accuracy on the first attempt and after at most one repair.
+Missing configuration or service interruptions leave the run unscored.
 
 ## Planned stack
 
 - **Backend:** Python + FastAPI, SQLite, OpenAI-compatible LLM endpoint
   (key via environment variable only)
 - **Frontend:** Vue 3 single-page app
-- **Evaluation:** 20 golden questions with expected results, scored by a
-  script; the accuracy number will be reported here
+- **Evaluation:** 20 questions with expected results, scored through FastAPI
 - **Run:** Docker Compose, one command
 
 ## Roadmap
@@ -45,9 +65,9 @@ instead of trusted.
 - [x] Scope, schema design, submission plan
 - [x] Seed data generator (suppliers, purchase orders, invoices, payments,
       inventory)
-- [ ] Text2SQL pipeline with read-only guardrails + unit tests
+- [x] Text2SQL pipeline with read-only guardrails + unit tests
 - [ ] Vue 3 UI: question box, example chips, SQL view, results, chart
-- [ ] 20-question evaluation set and accuracy report
+- [x] 20-question evaluation set and offline accuracy report
 - [ ] Docker Compose + live demo deployment
 - [ ] Codex Evidence Pack (see `docs/EVIDENCE.md`)
 

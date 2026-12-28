@@ -1,0 +1,59 @@
+Python 3.13.14 SQLite 3.53.1 FastAPI 0.169.1 SQLGlot 30.41.0 HTTPX 0.29.0
+Loopback Uvicorn. No application API key.
+GET /health HTTP 200 {'status': 'ok', 'as_of': '2026-12-28'}
+GET /schema HTTP 200 5 tables
+GET /examples HTTP 200 demo 20 questions
+POST /ask HTTP 200 q01 10 rows 100 row limit, matches reference
+POST /ask HTTP 200 q02 3 rows 100 row limit, matches reference
+{
+  "sql": "SELECT currency, ROUND(SUM(amount), 2) AS unpaid_amount\nFROM invoices WHERE status = 'unpaid'\nGROUP BY currency ORDER BY currency LIMIT 100",
+  "columns": [
+    "currency",
+    "unpaid_amount"
+  ],
+  "rows": [
+    [
+      "CAD",
+      9283.74
+    ],
+    [
+      "EUR",
+      13125.98
+    ],
+    [
+      "USD",
+      10297.15
+    ]
+  ],
+  "explanation": "Add only invoices marked unpaid, keeping each currency separate.",
+  "mode": "demo",
+  "attempts": 1,
+  "as_of": "2026-12-28"
+}
+POST /ask HTTP 200 q03 67 rows 100 row limit, matches reference
+POST /ask HTTP 200 q04 18 rows 100 row limit, matches reference
+POST /ask HTTP 200 q05 12 rows 100 row limit, matches reference
+POST /ask HTTP 200 q06 4 rows 100 row limit, matches reference
+POST /ask HTTP 200 q07 4 rows 100 row limit, matches reference
+POST /ask HTTP 200 q08 6 rows 100 row limit, matches reference
+POST /ask HTTP 200 q09 4 rows 100 row limit, matches reference
+POST /ask HTTP 200 q10 1 rows 100 row limit, matches reference
+POST /ask HTTP 200 q11 5 rows 100 row limit, matches reference
+POST /ask HTTP 200 q12 1 rows 100 row limit, matches reference
+POST /ask HTTP 200 q13 5 rows 100 row limit, matches reference
+POST /ask HTTP 200 q14 16 rows 100 row limit, matches reference
+POST /ask HTTP 200 q15 4 rows 100 row limit, matches reference
+POST /ask HTTP 200 q16 3 rows 100 row limit, matches reference
+POST /ask HTTP 200 q17 3 rows 100 row limit, matches reference
+POST /ask HTTP 200 q18 5 rows 5 row limit, matches reference
+POST /ask HTTP 200 q19 1 rows 100 row limit, matches reference
+POST /ask HTTP 200 q20 2 rows 100 row limit, matches reference
+174 rows matched. Offline examples only.
+POST /ask HTTP 422 catalog example {'code': 'query_rejected', 'message': 'Only the five synthetic tables are available'}
+POST /ask HTTP 422 unknown question {'code': 'demo_question_unknown', 'message': 'Choose a bundled question in demo mode.'}
+POST /ask HTTP 422 raw SQL field {'code': 'invalid_request', 'message': 'Provide one question of 1 to 500 characters.'}
+POST /ask HTTP 422 malformed JSON {'code': 'invalid_request', 'message': 'Provide one question of 1 to 500 characters.'}
+POST /ask HTTP 422 long input {'code': 'invalid_request', 'message': 'Provide one question of 1 to 500 characters.'}
+GET /ask HTTP 405 {'detail': 'Method Not Allowed'}
+Concurrent POST /ask HTTP 200 during partial upload. GET /health HTTP 200 after disconnect.
+Database bytes unchanged. Uvicorn stopped.

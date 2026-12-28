@@ -1,0 +1,30 @@
+python -m eval.run --mode demo
+AskLedger demo | 2026-12-28 | POST /ask | 20 questions
+q01 PASS 10 rows, 1 attempt(s)
+q02 PASS 3 rows, 1 attempt(s)
+q03 PASS 67 rows, 1 attempt(s)
+q04 PASS 18 rows, 1 attempt(s)
+q05 PASS 12 rows, 1 attempt(s)
+q06 PASS 4 rows, 1 attempt(s)
+q07 PASS 4 rows, 1 attempt(s)
+q08 PASS 6 rows, 1 attempt(s)
+q09 PASS 4 rows, 1 attempt(s)
+q10 PASS 1 rows, 1 attempt(s)
+q11 PASS 5 rows, 1 attempt(s)
+q12 PASS 1 rows, 1 attempt(s)
+q13 PASS 5 rows, 1 attempt(s)
+q14 PASS 16 rows, 1 attempt(s)
+q15 PASS 4 rows, 1 attempt(s)
+q16 PASS 3 rows, 1 attempt(s)
+q17 PASS 3 rows, 1 attempt(s)
+q18 PASS 5 rows, 1 attempt(s)
+q19 PASS 1 rows, 1 attempt(s)
+q20 PASS 2 rows, 1 attempt(s)
+Demo SQL result accuracy = 20/20 (100.0%)
+Offline examples use bundled SQL. Model accuracy was not measured.
+Failed questions = 0
+Exit code 0
+
+python -m eval.run --mode model
+No score. Model evaluation requires LLM_API_KEY. Demo was not used.
+Exit code 2

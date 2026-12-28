@@ -1,0 +1,10 @@
+Offline behavior on an isolated synthetic copy. Excluded from the benchmark.
+Test setup added USD 1.00 to a single unpaid invoice outside the API.
+Same SQL. USD 10297.15 -> 10298.15 . CAD and EUR unchanged.
+The app imported neither the evaluator nor its reference calculator. Reads preserved the modified copy.
+Deliberate faults in three in-memory SQL proposals. Excluded from the benchmark.
+q02 FAIL expected 3 rows, received 1
+q10 FAIL missing 1 expected row(s), including (48,)
+q16 FAIL HTTP 422 query_rejected - Only the five synthetic tables are available
+Scoring continued through q20. Exit code 1
+In-memory substitutions removed. Original database and SQL examples preserved.

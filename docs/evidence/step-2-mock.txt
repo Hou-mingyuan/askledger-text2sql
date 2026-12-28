@@ -1,0 +1,13 @@
+Simulated Chat Completions on loopback. No live model or generation accuracy measurement.
+first candidate => HTTP 200 | provider calls 1 | guarded candidates 1 | 183 invoices
+unknown column then fixed => HTTP 200 | provider calls 2 | guarded candidates 2 | 183 invoices
+column still unknown => HTTP 422 | provider calls 2 | guarded candidates 2 | invalid_query
+disallowed table => HTTP 422 | provider calls 1 | guarded candidates 1 | query_rejected
+rejected repair => HTTP 422 | provider calls 2 | guarded candidates 2 | query_rejected
+multi-statement => HTTP 422 | provider calls 1 | guarded candidates 1 | query_rejected
+upstream HTTP 429 => HTTP 502 | provider calls 1 | guarded candidates 0 | model_unavailable
+malformed envelope => HTTP 502 | provider calls 1 | guarded candidates 0 | model_unavailable
+upstream disconnect => HTTP 502 | provider calls 1 | guarded candidates 0 | model_unavailable
+delayed upstream (0.2 s test timeout) => HTTP 504 | provider calls 1 | guarded candidates 0 | model_timeout
+request after failures => HTTP 200 | provider calls 1 | guarded candidates 1 | 183 invoices
+Database bytes unchanged. Both loopback servers stopped.

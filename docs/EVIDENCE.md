@@ -227,6 +227,30 @@ string concatenation in two existing cast tests. Parentheses made the
 boundaries explicit without changing the SQL. Lint and format checks
 passed across the backend, data, evaluation and test code.
 
+**Scorer commit** [c6502a6](https://github.com/Hou-mingyuan/askledger-text2sql/commit/c6502a6fc55895de2db4e433fc7becf6fd54d040).
+
+### Verify the staged code in isolation
+
+I used `git archive` on the staged tree and checked that its tree ID
+matched the scorer commit above. The export contained no database or
+virtual environment. A new Python 3.13.14 environment installed the 18
+packages resolved from the development requirements. Dependency checks
+passed. A fresh seed matched the original SHA-256 digest of
+`499c5804bedb873e58fe72be80b556847a8f977c2805ca01d6a4997783b01012`.
+
+| Evidence | Observed result |
+| --- | --- |
+| [Unit tests](evidence/step-2-tests.txt) | All 57 passed, including 20 guardrail tests. |
+| [Scoring output](evidence/step-2-evaluation.txt) | Offline examples matched 20/20 expected results. No failed questions. The model run stopped without a key and reported no score. |
+| [Live HTTP checks](evidence/step-2-http.txt) | All 174 rows matched the reference calculations. The catalog example returned HTTP 422. The file was unchanged. |
+| [Simulated provider](evidence/step-2-mock.txt) | Eleven loopback scenarios exercised candidate validation, one repair, service failures and recovery. No live model was called. |
+| [Control experiments](evidence/step-2-controls.txt) | Increasing one invoice by USD 1.00 in an isolated copy increased only the USD total by 1.00. Three deliberately wrong proposals in a separate run produced three distinct failures. |
+
+The offline score measures the bundled examples on the fixed snapshot.
+It gives no estimate of performance on arbitrary questions. The model
+configuration was absent throughout the scored run. The controls are
+excluded from the reported result.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

@@ -49,7 +49,11 @@ API key. See `README.md` for scope and `docs/PLAN.md` for the schedule.
 - Install with `python -m pip install -r backend/requirements-dev.txt` in a
   virtual environment, then run `python -m uvicorn backend.main:app`.
   Check `GET /health` and `GET /schema` against the seeded database.
+  Choose a question from `GET /examples` and send it to `POST /ask` as
+  the single JSON field `question`.
 - Run frontend: _TBD_
 - Run tests with `python -m unittest discover -v`.
-- Run evaluation: _TBD_
+- Run `python -m eval.run --mode demo` offline. Use `--mode model` only
+  for a configured provider. Report both modes separately and preserve
+  the per-question reasons for failures.
 - Run everything: `docker compose up` _(planned)_
