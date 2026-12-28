@@ -1,0 +1,71 @@
+Clean git archive 2e6def5e5e7a192c9dfff33738ffea002d296797
+Database SHA-256 499C5804BEDB873E58FE72BE80B556847A8F977C2805CA01D6A4997783B01012
+GET /health {"status":"ok","as_of":"2026-12-28"}
+Node v24.19.0, npm 11.17.0
+$ npm test -- --capture
+
+> askledger-ui@0.1.0 test
+> npm run build && node tests/browser.mjs --capture
+
+
+> askledger-ui@0.1.0 build
+> vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 2208 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                     0.54 kB │ gzip:  0.34 kB
+dist/assets/jetbrains-mono-vietnamese-wght-normal-n-4Owao8.woff2    7.02 kB
+dist/assets/jetbrains-mono-greek-wght-normal-vIhUJrmK.woff2         8.19 kB
+dist/assets/inter-vietnamese-wght-normal-BnELliOh.woff2             9.44 kB
+dist/assets/inter-greek-ext-wght-normal-C3crNfvN.woff2             10.53 kB
+dist/assets/jetbrains-mono-cyrillic-wght-normal-Df6WiC2I.woff2     11.40 kB
+dist/assets/jetbrains-mono-extra-wght-normal-CAhcqxiL.woff2        12.17 kB
+dist/assets/jetbrains-mono-latin-ext-wght-normal-DK5n2EdY.woff2    13.86 kB
+dist/assets/inter-cyrillic-wght-normal-D0yUc97B.woff2              18.08 kB
+dist/assets/inter-greek-wght-normal-BtSaepdR.woff2                 18.30 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BG0jYTdU.woff2          25.00 kB
+dist/assets/jetbrains-mono-latin-wght-normal-xHmpkLLx.woff2        39.54 kB
+dist/assets/inter-latin-wght-normal-CYcOjjCb.woff2                 49.08 kB
+dist/assets/inter-latin-ext-wght-normal-DZcvxkTI.woff2             81.76 kB
+dist/assets/inter-extra-wght-normal-DV7v7bcN.woff2                105.64 kB
+dist/assets/index-BGW_ajev.css                                     18.93 kB │ gzip:  7.20 kB
+dist/assets/index-B400pjNa.js                                      85.11 kB │ gzip: 32.90 kB
+
+✓ built in 772ms
+Production build, Chrome 159.0.8154.113 and live FastAPI
+PASS q01 HTTP 200, exact SQL, columns, explanation and rows 10
+PASS q02 HTTP 200, exact SQL, columns, explanation and rows 3
+PASS q03 HTTP 200, exact SQL, columns, explanation and rows 67
+PASS q04 HTTP 200, exact SQL, columns, explanation and rows 18
+PASS q05 HTTP 200, exact SQL, columns, explanation and rows 12
+PASS q06 HTTP 200, exact SQL, columns, explanation and rows 4
+PASS q07 HTTP 200, exact SQL, columns, explanation and rows 4
+PASS q08 HTTP 200, exact SQL, columns, explanation and rows 6
+PASS q09 HTTP 200, exact SQL, columns, explanation and rows 4
+PASS q10 HTTP 200, exact SQL, columns, explanation and rows 1
+PASS q11 HTTP 200, exact SQL, columns, explanation and rows 5
+PASS q12 HTTP 200, exact SQL, columns, explanation and rows 1
+PASS q13 HTTP 200, exact SQL, columns, explanation and rows 5
+PASS q14 HTTP 200, exact SQL, columns, explanation and rows 16
+PASS q15 HTTP 200, exact SQL, columns, explanation and rows 4
+PASS q16 HTTP 200, exact SQL, columns, explanation and rows 3
+PASS q17 HTTP 200, exact SQL, columns, explanation and rows 3
+PASS q18 HTTP 200, exact SQL, columns, explanation and rows 5
+PASS q19 HTTP 200, exact SQL, columns, explanation and rows 1
+PASS q20 HTTP 200, exact SQL, columns, explanation and rows 2
+PASS 20 demo questions and 174 rows matched in Chrome
+PASS real POST /ask HTTP 422 {"detail":{"code":"query_rejected","message":"Only the five synthetic tables are available"}}
+PASS guardrail recovery via example search and Enter
+PASS 390x844 touch viewport, unpaid totals and executed SQL
+PASS 320px width, supplier counts and long question fit without clipping
+PASS five schema panels, example search with no matches, Escape and Close
+PASS blank, 500 and 501 characters, real HTTP 422 demo_question_unknown
+PASS delayed request, double Enter, offline failure, stale result removal and retry
+PASS Copy SQL sends exact text to an isolated clipboard stub
+PASS simulated unavailable examples, database error, invalid JSON and malformed answer
+PASS simulated model UI, empty result and timeout. No live model call or model score.
+PASS no page errors or external requests
+PASS unchanged database SHA-256 after browser checks
