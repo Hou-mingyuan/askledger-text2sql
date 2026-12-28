@@ -45,7 +45,8 @@ class AskTests(unittest.IsolatedAsyncioTestCase):
             examples = (await self.client.get("/examples")).json()
             self.assertEqual(examples["mode"], "demo")
             self.assertCountEqual(examples["questions"], [q["question"] for q in QUESTIONS])
-            for question in examples["questions"]:
+            for case in QUESTIONS:
+                question = case["question"]
                 with self.subTest(question=question):
                     execute.reset_mock()
                     response = await self.ask(question)
@@ -58,7 +59,8 @@ class AskTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(answer["as_of"], AS_OF.isoformat())
                     self.assertTrue(answer["explanation"])
                     self.assertIn("LIMIT", answer["sql"].upper())
-                    self.assertTrue(answer["columns"])
+                    self.assertEqual(answer["columns"], case["expected"]["columns"])
+                    self.assertEqual(answer["rows"], case["expected"]["rows"])
                     self.assertLessEqual(len(answer["rows"]), guardrails.MAX_ROWS)
         self.assertEqual(self.path.read_bytes(), original)
 

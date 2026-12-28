@@ -158,6 +158,23 @@ The separate catalog example reached the table policy and returned HTTP
 10, 3, 67, 18 and 12 rows for the five original questions. The snapshot
 bytes stayed unchanged and all 37 tests passed.
 
+**Offline API commit** [7d92406](https://github.com/Hou-mingyuan/askledger-text2sql/commit/7d92406e7efb2646cdd901c8be792940d7798d86).
+
+### Establish the reference answers
+
+The parallel review request was refused by the agent service before it
+produced any results. I used the main session for a second implementation
+based on Python records and decimal arithmetic. The 20 questions and 174
+expected rows were in place before I wrote the 15 additional example
+queries. The application has no dependency on evaluation fixtures.
+
+The reference test passed against a fresh seed. The API test then failed
+on the missing examples. After adding them, all 38 tests passed. A live
+Uvicorn run matched every column and row, including the top five shortages
+with a smaller LIMIT. Concurrent requests worked during a partial upload,
+and the database file stayed byte-identical. These checks cover offline
+examples only.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

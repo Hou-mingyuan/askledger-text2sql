@@ -1,1 +1,382 @@
-{"description":"Golden evaluation questions for AskLedger. Each entry will carry an expected result check (row count / key values) once seed data exists. Target: 20 questions.","questions":[{"id":"q01","question":"Which suppliers have the most overdue invoices?","tables":["suppliers","invoices"]},{"id":"q02","question":"What is the total unpaid invoice amount by currency?","tables":["invoices"]},{"id":"q03","question":"Which purchase orders arrived more than 7 days late?","tables":["purchase_orders","suppliers"]},{"id":"q04","question":"Which products are below their reorder level?","tables":["inventory"]},{"id":"q05","question":"How much did we pay each supplier last quarter?","tables":["payments","invoices","suppliers"]}]}
+{
+  "description": "Expected results for the synthetic snapshot. Each row lists values in column order. Amounts are rounded to cents and currencies are kept separate.",
+  "as_of": "2026-12-28",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Which suppliers have the most overdue invoices?",
+      "tables": ["suppliers", "invoices"],
+      "expected": {
+        "columns": ["supplier", "overdue_invoices"],
+        "order": "descending_count",
+        "rows": [
+          ["Supplier 08 Packaging", 7],
+          ["Supplier 04 Electronics", 6],
+          ["Supplier 09 Hardware", 2],
+          ["Supplier 10 Electronics", 2],
+          ["Supplier 12 Hardware", 2],
+          ["Supplier 01 Electronics", 1],
+          ["Supplier 03 Hardware", 1],
+          ["Supplier 05 Packaging", 1],
+          ["Supplier 07 Electronics", 1],
+          ["Supplier 11 Packaging", 1]
+        ]
+      }
+    },
+    {
+      "id": "q02",
+      "question": "What is the total unpaid invoice amount by currency?",
+      "tables": ["invoices"],
+      "expected": {
+        "columns": ["currency", "unpaid_amount"],
+        "rows": [
+          ["CAD", 9283.74],
+          ["EUR", 13125.98],
+          ["USD", 10297.15]
+        ]
+      }
+    },
+    {
+      "id": "q03",
+      "question": "Which purchase orders arrived more than 7 days late?",
+      "tables": ["purchase_orders", "suppliers"],
+      "expected": {
+        "columns": ["po_id", "supplier"],
+        "rows": [
+          [5, "Supplier 01 Electronics"],
+          [8, "Supplier 01 Electronics"],
+          [11, "Supplier 01 Electronics"],
+          [12, "Supplier 01 Electronics"],
+          [16, "Supplier 01 Electronics"],
+          [21, "Supplier 02 Packaging"],
+          [23, "Supplier 02 Packaging"],
+          [26, "Supplier 02 Packaging"],
+          [28, "Supplier 02 Packaging"],
+          [30, "Supplier 02 Packaging"],
+          [31, "Supplier 02 Packaging"],
+          [33, "Supplier 02 Packaging"],
+          [34, "Supplier 02 Packaging"],
+          [48, "Supplier 03 Hardware"],
+          [52, "Supplier 03 Hardware"],
+          [53, "Supplier 03 Hardware"],
+          [54, "Supplier 03 Hardware"],
+          [57, "Supplier 04 Electronics"],
+          [58, "Supplier 04 Electronics"],
+          [65, "Supplier 04 Electronics"],
+          [67, "Supplier 04 Electronics"],
+          [70, "Supplier 04 Electronics"],
+          [72, "Supplier 04 Electronics"],
+          [76, "Supplier 05 Packaging"],
+          [86, "Supplier 05 Packaging"],
+          [88, "Supplier 05 Packaging"],
+          [89, "Supplier 05 Packaging"],
+          [90, "Supplier 05 Packaging"],
+          [95, "Supplier 06 Hardware"],
+          [97, "Supplier 06 Hardware"],
+          [98, "Supplier 06 Hardware"],
+          [102, "Supplier 06 Hardware"],
+          [104, "Supplier 06 Hardware"],
+          [105, "Supplier 06 Hardware"],
+          [110, "Supplier 07 Electronics"],
+          [111, "Supplier 07 Electronics"],
+          [116, "Supplier 07 Electronics"],
+          [117, "Supplier 07 Electronics"],
+          [131, "Supplier 08 Packaging"],
+          [134, "Supplier 08 Packaging"],
+          [135, "Supplier 08 Packaging"],
+          [137, "Supplier 08 Packaging"],
+          [138, "Supplier 08 Packaging"],
+          [143, "Supplier 08 Packaging"],
+          [146, "Supplier 09 Hardware"],
+          [148, "Supplier 09 Hardware"],
+          [150, "Supplier 09 Hardware"],
+          [154, "Supplier 09 Hardware"],
+          [157, "Supplier 09 Hardware"],
+          [162, "Supplier 09 Hardware"],
+          [165, "Supplier 10 Electronics"],
+          [170, "Supplier 10 Electronics"],
+          [173, "Supplier 10 Electronics"],
+          [178, "Supplier 10 Electronics"],
+          [186, "Supplier 11 Packaging"],
+          [187, "Supplier 11 Packaging"],
+          [190, "Supplier 11 Packaging"],
+          [191, "Supplier 11 Packaging"],
+          [192, "Supplier 11 Packaging"],
+          [195, "Supplier 11 Packaging"],
+          [197, "Supplier 11 Packaging"],
+          [203, "Supplier 12 Hardware"],
+          [204, "Supplier 12 Hardware"],
+          [208, "Supplier 12 Hardware"],
+          [209, "Supplier 12 Hardware"],
+          [213, "Supplier 12 Hardware"],
+          [216, "Supplier 12 Hardware"]
+        ]
+      }
+    },
+    {
+      "id": "q04",
+      "question": "Which products are below their reorder level?",
+      "tables": ["inventory"],
+      "expected": {
+        "columns": ["sku", "product_name"],
+        "rows": [
+          ["ELE-003", "Sensor 03"],
+          ["ELE-005", "Sensor 05"],
+          ["ELE-008", "Sensor 08"],
+          ["ELE-012", "Sensor 12"],
+          ["HAR-002", "Bracket 02"],
+          ["HAR-005", "Bracket 05"],
+          ["HAR-008", "Bracket 08"],
+          ["HAR-011", "Bracket 11"],
+          ["HAR-015", "Bracket 15"],
+          ["HAR-016", "Bracket 16"],
+          ["HAR-018", "Bracket 18"],
+          ["PAC-002", "Carton 02"],
+          ["PAC-003", "Carton 03"],
+          ["PAC-006", "Carton 06"],
+          ["PAC-009", "Carton 09"],
+          ["PAC-018", "Carton 18"],
+          ["PAC-019", "Carton 19"],
+          ["PAC-020", "Carton 20"]
+        ]
+      }
+    },
+    {
+      "id": "q05",
+      "question": "How much did we pay each supplier last quarter?",
+      "tables": ["payments", "invoices", "suppliers"],
+      "expected": {
+        "columns": ["supplier", "currency", "amount_paid"],
+        "rows": [
+          ["Supplier 01 Electronics", "USD", 45926.05],
+          ["Supplier 02 Packaging", "EUR", 42530.97],
+          ["Supplier 03 Hardware", "GBP", 35793.54],
+          ["Supplier 04 Electronics", "CAD", 49579.13],
+          ["Supplier 05 Packaging", "USD", 17623.13],
+          ["Supplier 06 Hardware", "EUR", 93455.4],
+          ["Supplier 07 Electronics", "GBP", 28299.44],
+          ["Supplier 08 Packaging", "CAD", 35854.44],
+          ["Supplier 09 Hardware", "USD", 52811.04],
+          ["Supplier 10 Electronics", "EUR", 12663.15],
+          ["Supplier 11 Packaging", "GBP", 18446.77],
+          ["Supplier 12 Hardware", "CAD", 67519.88]
+        ]
+      }
+    },
+    {
+      "id": "q06",
+      "question": "How many purchase orders are in each status?",
+      "tables": ["purchase_orders"],
+      "expected": {
+        "columns": ["status", "orders"],
+        "rows": [
+          ["cancelled", 22],
+          ["open", 3],
+          ["partially_received", 8],
+          ["received", 183]
+        ]
+      }
+    },
+    {
+      "id": "q07",
+      "question": "How many suppliers are based in each country?",
+      "tables": ["suppliers"],
+      "expected": {
+        "columns": ["country", "suppliers"],
+        "rows": [
+          ["CA", 3],
+          ["DE", 3],
+          ["GB", 3],
+          ["US", 3]
+        ]
+      }
+    },
+    {
+      "id": "q08",
+      "question": "Which suppliers have payment terms of at least 45 days? Show their names and terms in days.",
+      "tables": ["suppliers"],
+      "expected": {
+        "columns": ["supplier", "payment_terms_days"],
+        "rows": [
+          ["Supplier 01 Electronics", 60],
+          ["Supplier 03 Hardware", 60],
+          ["Supplier 06 Hardware", 45],
+          ["Supplier 08 Packaging", 45],
+          ["Supplier 10 Electronics", 60],
+          ["Supplier 12 Hardware", 45]
+        ]
+      }
+    },
+    {
+      "id": "q09",
+      "question": "What is the total value of cancelled purchase orders by currency?",
+      "tables": ["purchase_orders"],
+      "expected": {
+        "columns": ["currency", "cancelled_amount"],
+        "rows": [
+          ["CAD", 20973.84],
+          ["EUR", 66273.82],
+          ["GBP", 100940.22],
+          ["USD", 62990.75]
+        ]
+      }
+    },
+    {
+      "id": "q10",
+      "question": "How many received orders arrived on or before their expected date?",
+      "tables": ["purchase_orders"],
+      "expected": {
+        "columns": ["on_time_orders"],
+        "rows": [
+          [48]
+        ]
+      }
+    },
+    {
+      "id": "q11",
+      "question": "How many invoices are in each status?",
+      "tables": ["invoices"],
+      "expected": {
+        "columns": ["status", "invoices"],
+        "rows": [
+          ["disputed", 14],
+          ["overdue", 24],
+          ["paid", 135],
+          ["partially_paid", 5],
+          ["unpaid", 5]
+        ]
+      }
+    },
+    {
+      "id": "q12",
+      "question": "How many invoices have more than one payment?",
+      "tables": ["payments"],
+      "expected": {
+        "columns": ["split_invoices"],
+        "rows": [
+          [45]
+        ]
+      }
+    },
+    {
+      "id": "q13",
+      "question": "What balance remains on each partially paid invoice? Show invoice ID, currency and balance.",
+      "tables": ["invoices", "payments"],
+      "expected": {
+        "columns": ["invoice_id", "currency", "balance"],
+        "rows": [
+          [19, "EUR", 11415.16],
+          [76, "EUR", 11505.15],
+          [92, "GBP", 3914.5],
+          [139, "EUR", 1847.94],
+          [152, "GBP", 311.31]
+        ]
+      }
+    },
+    {
+      "id": "q14",
+      "question": "How much did we pay by payment method and invoice currency in 2026?",
+      "tables": ["payments", "invoices"],
+      "expected": {
+        "columns": ["method", "currency", "amount_paid"],
+        "rows": [
+          ["bank_transfer", "CAD", 68971.16],
+          ["bank_transfer", "EUR", 133140.76],
+          ["bank_transfer", "GBP", 148516.18],
+          ["bank_transfer", "USD", 103738.37],
+          ["card", "CAD", 74204.18],
+          ["card", "EUR", 145691.21],
+          ["card", "GBP", 106985.59],
+          ["card", "USD", 71444.62],
+          ["check", "CAD", 125642.94],
+          ["check", "EUR", 155176.15],
+          ["check", "GBP", 81071.23],
+          ["check", "USD", 83993.36],
+          ["wire", "CAD", 96302.11],
+          ["wire", "EUR", 72459.74],
+          ["wire", "GBP", 85729.93],
+          ["wire", "USD", 83299.11]
+        ]
+      }
+    },
+    {
+      "id": "q15",
+      "question": "What was the average invoice amount in each currency in the first half of 2026? Use the issue date and round to cents.",
+      "tables": ["invoices"],
+      "expected": {
+        "columns": ["currency", "average_amount"],
+        "rows": [
+          ["CAD", 11444.42],
+          ["EUR", 11925.44],
+          ["GBP", 11645.2],
+          ["USD", 12386.2]
+        ]
+      }
+    },
+    {
+      "id": "q16",
+      "question": "How many units are on hand in each warehouse?",
+      "tables": ["inventory"],
+      "expected": {
+        "columns": ["warehouse", "units"],
+        "rows": [
+          ["East", 3020],
+          ["North", 2876],
+          ["West", 1171]
+        ]
+      }
+    },
+    {
+      "id": "q17",
+      "question": "What is the total inventory value by product category? Multiply units on hand by unit cost.",
+      "tables": ["inventory"],
+      "expected": {
+        "columns": ["category", "inventory_value"],
+        "rows": [
+          ["electronics", 302847.0],
+          ["hardware", 333969.48],
+          ["packaging", 340717.52]
+        ]
+      }
+    },
+    {
+      "id": "q18",
+      "question": "Which five SKUs have the largest shortages below their reorder levels? Show SKU and units short, breaking ties by SKU.",
+      "tables": ["inventory"],
+      "expected": {
+        "columns": ["sku", "units_short"],
+        "order": "exact",
+        "rows": [
+          ["HAR-011", 105],
+          ["ELE-008", 102],
+          ["HAR-005", 96],
+          ["HAR-016", 84],
+          ["HAR-018", 70]
+        ]
+      }
+    },
+    {
+      "id": "q19",
+      "question": "How many SKUs are exactly at their reorder level?",
+      "tables": ["inventory"],
+      "expected": {
+        "columns": ["at_reorder_level"],
+        "rows": [
+          [3]
+        ]
+      }
+    },
+    {
+      "id": "q20",
+      "question": "Which suppliers have no overdue invoices? Show their names.",
+      "tables": ["suppliers", "invoices"],
+      "expected": {
+        "columns": ["supplier"],
+        "rows": [
+          ["Supplier 02 Packaging"],
+          ["Supplier 06 Hardware"]
+        ]
+      }
+    }
+  ]
+}
