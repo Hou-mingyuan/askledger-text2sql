@@ -33,54 +33,74 @@ Each entry links to the commit(s) it produced.
 
 ## 2026-12-28 — Build and test the SQLite foundation (step 1)
 
-- **Goal:** Make the five-table synthetic dataset reproducible, expose health
+- **Goal** Make the five-table synthetic dataset reproducible, expose health
   and schema in FastAPI, and enforce read-only SQL in code before wiring up
   question answering.
-- **Model / effort:** Codex thread settings `gpt-6.3-astra` / `max`. The
+- **Model / effort** Codex thread settings `gpt-6.3-astra` / `max`. The
   existing setting was retained for the query policy and its independent
   verification. No token or cost estimate is used.
-- **Prompt:** Read the six project files, restate scope, await approval,
+- **Prompt** Read the six project files, restate scope, await approval,
   then implement only the first milestone. Run each change, preserve test
   output and stop for review before starting the question pipeline.
-- **Starting point:** Read the scope, working rules, plan, evidence log,
+- **Starting point** Read the scope, working rules, plan, evidence log,
   schema and five initial questions at `2f0b427`. The owner approved step 1.
-- **Seed output:** `python -m data.seed` generated 12 suppliers, 216 purchase
+- **Seed output** `python -m data.seed` generated 12 suppliers, 216 purchase
   orders, 183 invoices, 185 payments and 60 inventory items. The snapshot
   date is 2026-12-28. Two independent builds produced identical SQL dumps.
   `PRAGMA integrity_check` returned `ok` and `foreign_key_check` returned no rows.
-- **Iteration:** The first seed test run failed on the missing data module.
+- **Iteration** The first seed test run failed on the missing data module.
   Added the generator and checked status, payment totals in cents and dates.
   A read-only Codex review confirmed 67 orders over seven days late, six at
   exactly seven days and 18 products below reorder level. For evaluation,
   distinguish unpaid status from open balances and use Q3 2026 as the
   previous quarter. These checks do not score model accuracy.
-- **Verification:** `python -m unittest tests.test_seed -v` passed six tests,
+- **Verification** `python -m unittest tests.test_seed -v` passed six tests,
   including refusal to overwrite an existing file and cleanup after an
   interrupted build.
-- **Seed commit:** [8dbed8c](https://github.com/Hou-mingyuan/askledger-text2sql/commit/8dbed8c).
-- **FastAPI output:** `backend/main.py` exposes health and live schema
+- **Seed commit** [8dbed8c](https://github.com/Hou-mingyuan/askledger-text2sql/commit/8dbed8ce0af36a93756bdcbf625339cfe318b998).
+- **FastAPI output** `backend/main.py` exposes health and live schema
   introspection through read-only database connections. Uvicorn on loopback
   without an API key returned HTTP 200 on both routes with five tables and
   35 columns. A missing database returned HTTP 503 on both routes. A POST
   to the schema route returned HTTP 405. See the [HTTP transcript](evidence/step-1-http.txt).
-- **Iteration:** The initial API check failed before the entry point existed.
+- **Iteration** The initial API check failed before the entry point existed.
   An adapter deprecation warning during that run led to testing directly
   through HTTPX's ASGI transport. The live check uses a separate HTTP client.
-- **API commit:** [b27508d](https://github.com/Hou-mingyuan/askledger-text2sql/commit/b27508d).
+- **API commit** [b27508d](https://github.com/Hou-mingyuan/askledger-text2sql/commit/b27508dda6d80514b7cfdf7dbd14e44bf0b7bf12).
   The combined seed and API suite passed 11 tests including recovery after
   a SQLite lock was released.
-- **Query policy:** `backend/guardrails.py` parses a single SQLite SELECT,
+- **Query policy** `backend/guardrails.py` parses a single SQLite SELECT,
   checks table references and limits the outer query to 100 rows. The cap
   leaves room for all 67 late orders in the initial example. A read-only
   URI, query-only mode, SQLite authorization and a one-second execution
   deadline also apply on every query connection.
-- **Iteration:** The first guardrail run passed 14 of 15 tests. A legal
+- **Iteration** The first guardrail run passed 14 of 15 tests. A legal
   `COUNT(*)` read retained the input table's capitalization in SQLite's
   callback. Both layers now use one table-name policy. A second read-only
   Codex review reproduced an SKU grouping failure after SQLGlot rendered
   `substr` as `SUBSTRING`. Added a grouping regression test and authorized
   both SQLite spellings. Additional failing tests showed that non-finite
   numbers and binary values needed rejection before JSON serialization.
+- **Guardrail commit** [8a9a42c](https://github.com/Hou-mingyuan/askledger-text2sql/commit/8a9a42cd3f2b9734b9300f1cef402e31f40ae556).
+
+### Verification of step 1
+
+I exported the committed tree with `git archive` and used a fresh Python
+3.13.14 environment on Windows. I installed the development requirements
+with `uv pip install --offline -r backend/requirements-dev.txt` using cached
+packages. I also verified the documented pip command in the working environment.
+The exported tree had no local database, virtual environment or API key.
+
+| Check | Observed result |
+| --- | --- |
+| `python -m data.seed` | The fresh database matched the working database byte for byte. |
+| `python -m unittest discover -v` | [29 passed](evidence/step-1-tests.txt) across six seed, five API and 18 guardrail tests. |
+| [Uvicorn HTTP requests](evidence/step-1-http.txt) | A delayed request allowed a concurrent health check. Both GET routes still returned 200 after a client disconnected mid-request. |
+| [Direct execution checks](evidence/step-1-query.txt) | The default deadline interrupted a four-way join in 1.002 s. The next query counted 183 invoices. Database bytes were unchanged. |
+
+The unit test uses a shorter 20 ms deadline to keep the suite fast. The
+direct check used the full one-second default. Question answering, the
+offline example provider and the scored evaluation belong to step 2.
 
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>

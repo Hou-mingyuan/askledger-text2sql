@@ -43,7 +43,7 @@ instead of trusted.
 ## Roadmap
 
 - [x] Scope, schema design, submission plan
-- [ ] Seed data generator (suppliers, purchase orders, invoices, payments,
+- [x] Seed data generator (suppliers, purchase orders, invoices, payments,
       inventory)
 - [ ] Text2SQL pipeline with read-only guardrails + unit tests
 - [ ] Vue 3 UI: question box, example chips, SQL view, results, chart

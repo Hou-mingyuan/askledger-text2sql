@@ -1,0 +1,27 @@
+Synthetic snapshot as of 2026-12-28
+suppliers 12
+purchase_orders 216
+invoices 183
+payments 185
+inventory 60
+Python 3.13.14 SQLite 3.53.1 FastAPI 0.169.1 SQLGlot 30.41.0
+integrity_check ok
+foreign_key_check errors 0
+single SELECT => SELECT name FROM suppliers ORDER BY name LIMIT 1 => 1 rows
+no explicit limit => SELECT invoice_id FROM invoices ORDER BY invoice_id LIMIT 100 => 100 rows
+large limit => SELECT invoice_id FROM invoices ORDER BY invoice_id LIMIT 100 => 100 rows
+date boundary => SELECT po_id FROM purchase_orders WHERE received_date > DATE(expected_date, '+7 days') ORDER BY po_id LIMIT 100 => 67 rows
+SKU groups => SELECT SUBSTRING(sku, 1, 3), COUNT(*) FROM inventory GROUP BY 1 ORDER BY 1 LIMIT 100 => 3 rows
+[('ELE', 20), ('HAR', 20), ('PAC', 20)]
+non-SELECT => QueryRejected Only a single SELECT is allowed
+table allowlist => QueryRejected Only the five synthetic tables are available
+DDL => QueryRejected Only a single SELECT is allowed
+DML => QueryRejected Only a single SELECT is allowed
+multiple statements => QueryRejected Only a single SELECT is allowed
+comments => QueryRejected SQL comments are not allowed
+negative limit => QueryRejected LIMIT must be a non-negative integer
+Default timeout 1.0 s
+SELECT COUNT(*) FROM invoices a CROSS JOIN invoices b CROSS JOIN invoices c CROSS JOIN invoices d
+QueryTimeout after 1.002 s, SQLite: SQLITE_INTERRUPT
+Next query SELECT COUNT(*) FROM invoices LIMIT 100 => [(183,)]
+Database bytes unchanged

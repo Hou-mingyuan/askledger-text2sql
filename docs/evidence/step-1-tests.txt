@@ -1,0 +1,34 @@
+test_health_reports_the_snapshot_without_a_key (tests.test_api.ApiTests.test_health_reports_the_snapshot_without_a_key) ... ok
+test_incomplete_or_unreadable_snapshot_is_unavailable (tests.test_api.ApiTests.test_incomplete_or_unreadable_snapshot_is_unavailable) ... ok
+test_locked_snapshot_recovers_after_release (tests.test_api.ApiTests.test_locked_snapshot_recovers_after_release) ... ok
+test_missing_database_is_never_created_by_a_request (tests.test_api.ApiTests.test_missing_database_is_never_created_by_a_request) ... ok
+test_schema_reads_live_columns_and_ignores_other_tables (tests.test_api.ApiTests.test_schema_reads_live_columns_and_ignores_other_tables) ... ok
+test_clamp_limit_and_preserve_smaller_requests (tests.test_guardrails.GuardrailTests.test_clamp_limit_and_preserve_smaller_requests) ... ok
+test_count_accepts_mixed_case_and_qualified_table_names (tests.test_guardrails.GuardrailTests.test_count_accepts_mixed_case_and_qualified_table_names) ... ok
+test_force_limit_on_unbounded_and_nested_queries (tests.test_guardrails.GuardrailTests.test_force_limit_on_unbounded_and_nested_queries) ... ok
+test_function_allowlist (tests.test_guardrails.GuardrailTests.test_function_allowlist) ... ok
+test_invalid_input_and_query_errors_are_distinct_from_policy (tests.test_guardrails.GuardrailTests.test_invalid_input_and_query_errors_are_distinct_from_policy) ... ok
+test_only_select_statements (tests.test_guardrails.GuardrailTests.test_only_select_statements) ... ok
+test_reject_ddl (tests.test_guardrails.GuardrailTests.test_reject_ddl) ... ok
+test_reject_dml (tests.test_guardrails.GuardrailTests.test_reject_dml) ... ok
+test_reject_multiple_statements (tests.test_guardrails.GuardrailTests.test_reject_multiple_statements) ... ok
+test_reject_negative_or_computed_limits (tests.test_guardrails.GuardrailTests.test_reject_negative_or_computed_limits) ... ok
+test_reject_sql_comments (tests.test_guardrails.GuardrailTests.test_reject_sql_comments) ... ok
+test_results_are_json_compatible (tests.test_guardrails.GuardrailTests.test_results_are_json_compatible) ... ok
+test_single_select_allows_aggregates_joins_and_quoted_text (tests.test_guardrails.GuardrailTests.test_single_select_allows_aggregates_joins_and_quoted_text) ... ok
+test_sku_prefix_grouping_survives_sql_normalization (tests.test_guardrails.GuardrailTests.test_sku_prefix_grouping_survives_sql_normalization) ... ok
+test_sqlite_connection_is_read_only (tests.test_guardrails.GuardrailTests.test_sqlite_connection_is_read_only) ... ok
+test_sqlite_rechecks_table_policy_at_execution (tests.test_guardrails.GuardrailTests.test_sqlite_rechecks_table_policy_at_execution) ... ok
+test_table_allowlist_including_joins_and_subqueries (tests.test_guardrails.GuardrailTests.test_table_allowlist_including_joins_and_subqueries) ... ok
+test_timeout_interrupts_real_query_and_next_query_works (tests.test_guardrails.GuardrailTests.test_timeout_interrupts_real_query_and_next_query_works) ... ok
+test_examples_cover_date_and_quantity_boundaries (tests.test_seed.SeedTests.test_examples_cover_date_and_quantity_boundaries) ... ok
+test_existing_file_is_preserved (tests.test_seed.SeedTests.test_existing_file_is_preserved) ... ok
+test_failed_seed_leaves_no_partial_snapshot (tests.test_seed.SeedTests.test_failed_seed_leaves_no_partial_snapshot) ... ok
+test_invoices_match_received_orders_and_supplier_terms (tests.test_seed.SeedTests.test_invoices_match_received_orders_and_supplier_terms) ... ok
+test_payments_reconcile_in_cents_and_statuses_match_the_snapshot (tests.test_seed.SeedTests.test_payments_reconcile_in_cents_and_statuses_match_the_snapshot) ... ok
+test_reproducible_five_table_snapshot (tests.test_seed.SeedTests.test_reproducible_five_table_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.804s
+
+OK
