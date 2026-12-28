@@ -82,6 +82,27 @@ def _allowed_table(database: str | None, name: str | None) -> bool:
     )
 
 
+def _cap_rows(sql: str, query: exp.Select) -> str:
+    """Edit only the outer row count so SQLite keeps its original expression semantics."""
+    limit = query.args.get("limit")
+    if limit is None:
+        return f"{sql} LIMIT {MAX_ROWS}"
+
+    value = limit.expression
+    if (
+        not isinstance(value, exp.Literal)
+        or not value.is_int
+        or not value.this.isascii()
+        or not value.this.isdecimal()
+    ):
+        raise QueryRejected("LIMIT must be a non-negative integer")
+
+    start, end = value.meta.get("start"), value.meta.get("end")
+    if start is None or end is None or sql[start : end + 1] != value.this:
+        raise QueryRejected("Could not verify the LIMIT value")
+    return f"{sql[:start]}{min(MAX_ROWS, int(value.this))}{sql[end + 1 :]}"
+
+
 def _validate(sql: str) -> str:
     if not sql.strip():
         raise InvalidQuery("Empty SQL")
@@ -90,6 +111,7 @@ def _validate(sql: str) -> str:
     try:
         if len(sql.encode("utf-8")) > MAX_SQL_BYTES:
             raise QueryRejected("SQL exceeds the byte limit")
+        sql = sql.strip()
         tokens = sqlglot.tokenize(sql, dialect="sqlite")
         if not tokens or tokens[0].token_type != TokenType.SELECT:
             raise QueryRejected("Only a single SELECT is allowed")
@@ -113,13 +135,9 @@ def _validate(sql: str) -> str:
             ):
                 raise QueryRejected("Only the five synthetic tables are available")
 
-        limit = MAX_ROWS
-        if existing := query.args.get("limit"):
-            value = existing.expression
-            if not isinstance(value, exp.Literal) or not value.is_int or not value.this.isdecimal():
-                raise QueryRejected("LIMIT must be a non-negative integer")
-            limit = min(MAX_ROWS, int(value.this))
-        return query.limit(limit).sql(dialect="sqlite", unsupported_level=sqlglot.ErrorLevel.RAISE)
+        if tokens[-1].token_type == TokenType.SEMICOLON:
+            sql = sql[: tokens[-1].start].rstrip()
+        return _cap_rows(sql, query)
     except (SqlglotError, RecursionError, ValueError) as exc:
         raise InvalidQuery("Could not parse SQLite SELECT") from exc
 

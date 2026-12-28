@@ -121,11 +121,13 @@ class GuardrailTests(unittest.TestCase):
             self.query("SELECT round(sum(quantity_on_hand), 2) FROM inventory").rows[0][0], 0
         )
 
-    def test_sku_prefix_grouping_survives_sql_normalization(self):
-        result = self.query(
-            "SELECT substr(sku, 1, 3), count(*) FROM inventory GROUP BY 1 ORDER BY 1"
-        )
-        self.assertEqual(result.rows, [("ELE", 20), ("HAR", 20), ("PAC", 20)])
+    def test_sku_prefix_grouping_supports_both_sqlite_spellings(self):
+        for function in ("substr", "substring"):
+            with self.subTest(function=function):
+                result = self.query(
+                    f"SELECT {function}(sku, 1, 3), count(*) FROM inventory GROUP BY 1 ORDER BY 1"
+                )
+                self.assertEqual(result.rows, [("ELE", 20), ("HAR", 20), ("PAC", 20)])
 
     def test_results_are_json_compatible(self):
         self.assert_blocked("SELECT 1e999 AS amount", "SELECT CAST(sku AS BLOB) FROM inventory")
@@ -146,6 +148,38 @@ class GuardrailTests(unittest.TestCase):
         page = self.query("SELECT invoice_id FROM invoices ORDER BY invoice_id LIMIT 2 OFFSET 3")
         self.assertEqual(page.rows, [(4,), (5,)])
         self.assertTrue(page.sql.endswith("LIMIT 2 OFFSET 3"))
+
+    def test_row_cap_preserves_sqlite_casts_and_results(self):
+        queries = (
+            "SELECT CAST(issue_date AS DATE) AS period, COUNT(*) FROM invoices "
+            "GROUP BY 1 ORDER BY 1",
+            "SELECT sku, CAST(quantity_on_hand AS NUMERIC) / reorder_level AS coverage "
+            "FROM inventory ORDER BY sku LIMIT 4",
+        )
+        with read_only(self.path) as db:
+            for sql in queries:
+                with self.subTest(sql=sql):
+                    expected = db.execute(sql).fetchall()
+                    actual = self.query(sql)
+                    self.assertEqual(actual.rows, expected)
+                    self.assertEqual(db.execute(actual.sql).fetchall(), expected)
+
+    def test_row_cap_changes_only_the_outer_count(self):
+        base = (
+            "SELECT '€ LIMIT 5000' AS label, invoice_id "
+            "FROM (SELECT invoice_id FROM invoices ORDER BY invoice_id LIMIT 150) AS i "
+            "ORDER BY invoice_id"
+        )
+        for clause, bounded in (
+            ("LIMIT 5000 OFFSET 3", f"LIMIT {MAX_ROWS} OFFSET 3"),
+            ("LIMIT 3, 5000", f"LIMIT 3, {MAX_ROWS}"),
+        ):
+            with self.subTest(clause=clause):
+                result = self.query(f"  {base} {clause}; ")
+                self.assertEqual(result.sql, f"{base} {bounded}")
+                self.assertEqual(len(result.rows), MAX_ROWS)
+                self.assertEqual(result.rows[0], ("€ LIMIT 5000", 4))
+                self.assertEqual(result.rows[-1][1], 3 + MAX_ROWS)
 
     def test_reject_negative_or_computed_limits(self):
         self.assert_blocked(

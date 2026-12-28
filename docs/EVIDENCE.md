@@ -102,6 +102,29 @@ The unit test uses a shorter 20 ms deadline to keep the suite fast. The
 direct check used the full one-second default. Question answering, the
 offline example provider and the scored evaluation belong to step 2.
 
+## 2026-12-28 — Verify SQLite result fidelity (step 1 follow-up)
+
+- **Goal** Keep the read-only row cap from changing business calculations.
+- **Model / effort** The Codex thread used `gpt-6.3-astra` at `max` for
+  the comparison of query semantics and enforcement of the row cap.
+- **Prompt** Recheck the current implementation against the accepted first
+  milestone. Reproduce errors on the synthetic database and fix the root
+  cause with regression tests before starting the question pipeline.
+- **Observation** Two of twelve ordinary SELECTs differed from native
+  SQLite. Regenerating the entire statement changed a NUMERIC cast to REAL
+  in a stock ratio and a DATE cast to a date function in invoice grouping.
+  The latter split a single group of 183 invoices into daily groups.
+- **Change** After reproducing both differences in failing tests, I kept
+  the single-statement and table checks and used the parser's source
+  positions to edit only the outer LIMIT count. The code verifies the
+  original literal before changing it. Queries without a limit receive
+  the same 100-row cap. SQLite authorization and timeouts remain in place.
+- **Checks** [Follow-up output](evidence/step-1-fidelity.txt) records all
+  31 passing tests, including 20 guardrail tests. All 12 comparisons now
+  agree with native SQLite. Both LIMIT syntaxes preserved the offset and
+  inner query. A four-way join was interrupted after 1.001 s, the next
+  query counted 183 invoices, and both live GET routes returned 200.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**
