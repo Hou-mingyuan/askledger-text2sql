@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { checkInteractions, checkSimulatedResponses } from './states.mjs'
 
 const { questions, as_of } = JSON.parse(await readFile('../eval/questions.json', 'utf8'))
 const desktop = { width: 1440, height: 1000 }
@@ -119,6 +120,9 @@ try {
   await capture(mobile, 'mobile')
   console.log('PASS 390x844 touch viewport, unpaid totals and executed SQL')
   await narrowScreen(mobile)
+  const interactions = await open(desktop)
+  await checkInteractions(interactions, questions[0])
+  await checkSimulatedResponses(interactions, questions[0])
   assert.deepEqual(issues, [])
   console.log('PASS no page errors or external requests')
 } finally {

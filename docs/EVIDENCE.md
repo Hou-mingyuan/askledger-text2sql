@@ -303,6 +303,27 @@ inside mobile table cells and sized the question field by line height
 including padding. The rerun passed for q01 and q15 at 320 pixels, the
 390-pixel touch case and the full desktop run.
 
+**Vue workspace and browser checks** [013e76d](https://github.com/Hou-mingyuan/askledger-text2sql/commit/013e76d6e9a806f27a11bfb7a3d07cec11867df4).
+
+### Test recovery and invalid input
+
+In the dev server pass I held an actual request in Chrome, pressed Enter
+again and released it. Only one request was sent. Disconnecting the test
+browser cleared the old answer and retrying after reconnecting restored it.
+Blank and 501-character questions stayed local. A real unknown demo question
+returned 422 and displayed its own guidance. I opened all five schema panels.
+I will keep these checks alongside the production preview test and separate
+simulated response cases from live HTTP observations.
+
+The new production test caught a mislabeled error. Receiving HTML for
+an API response displayed the same connection warning as a disconnected
+browser. The client now distinguishes JSON syntax failures from network
+errors. After rebuilding, both cases and a retry against the live API
+passed. The tests use a clipboard stub to check the copied text without
+changing the computer's clipboard. Simulated examples failures, malformed
+rows, database unavailability, empty model results and model timeouts are
+reported separately from the real demo and guardrail checks.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

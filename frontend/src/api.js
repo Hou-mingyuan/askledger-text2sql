@@ -17,8 +17,9 @@ async function request(path, question) {
   try {
     response = await fetch(path, { ...options, signal, cache: 'no-store' })
     body = await response.json()
-  } catch {
+  } catch (error) {
     if (signal.aborted) throw new ApiError('timeout', 'The request timed out. Please try again.')
+    if (error instanceof SyntaxError) throw invalidResponse()
     throw new ApiError('connection', 'Could not reach AskLedger. Check your connection and try again.')
   }
   if (!response.ok) {
