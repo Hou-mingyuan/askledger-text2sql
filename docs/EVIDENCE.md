@@ -324,6 +324,46 @@ changing the computer's clipboard. Simulated examples failures, malformed
 rows, database unavailability, empty model results and model timeouts are
 reported separately from the real demo and guardrail checks.
 
+**Error handling and recovery tests** [2e6def5](https://github.com/Hou-mingyuan/askledger-text2sql/commit/2e6def5e5e7a192c9dfff33738ffea002d296797).
+
+### Repeat from a clean export
+
+I stopped both development servers. I will export the tracked files from
+`2e6def5` to a separate directory on drive D, recreate the database and
+dependencies from the manifests, and use that build for the screenshots.
+
+The fresh Python environment needed a download from PyPI because the
+local cache lacked a pinned package. All 18 installed packages passed
+`uv pip check`. The frontend installed 40 packages from the lockfile with
+`npm ci --offline`. The new seed matched the working database byte for
+byte. Its SHA-256 stayed the same after testing.
+
+I ran `npm test -- --capture` against the production build with Chrome and
+FastAPI on loopback. I inspected all three full-page captures. The mobile
+image is 390 × 945 pixels because it includes the content below the fold
+of the 390 × 844 emulated touch viewport.
+
+| Evidence | What the check showed |
+| --- | --- |
+| [Desktop, 1440 × 1000](evidence/step-3-desktop.png) | q01 shows all 10 suppliers alongside the SQL with `LIMIT 100`. |
+| [Mobile, 390 pixels wide](evidence/step-3-mobile.png) | q02 separates CAD, EUR and USD totals and shows the SQL underneath. |
+| [Guardrail, 1440 × 1000](evidence/step-3-guardrail.png) | The live API rejected the catalog request with HTTP 422 and `query_rejected`. The page shows the reason and a way back to the examples. |
+| [Production build and browser output](evidence/step-3-browser.txt) | All 20 demo answers matched the 174 reference rows. The browser displayed the SQL and explanation returned by the API. Simulated states are labeled separately. |
+| [Python tests and demo evaluation](evidence/step-3-backend.txt) | All 57 tests passed. The offline scorer reported 20/20 with zero failures. Model accuracy remains unmeasured. |
+
+In a separate touch check at 320 and 390 pixels, I submitted an unknown
+question, ran q01, triggered the guardrail and used the search dialog to
+run q02. Both widths returned 422, 200, 422 and 200 in that order. Each
+alert fit on screen and cleared the previous result. The first check found
+two buttons with the same example text, so I scoped the test to the open
+dialog and repeated it at both widths.
+
+The [frontend instructions](../README.md#try-the-vue-workspace) cover local
+use and screenshot regeneration. Charts and history remain optional and
+were left out of this step.
+
+**Screenshots and test transcripts** [4d42096](https://github.com/Hou-mingyuan/askledger-text2sql/commit/4d420967bea22670d825eb3588eaab9ab3cd31b7).
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

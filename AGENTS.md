@@ -51,7 +51,13 @@ API key. See `README.md` for scope and `docs/PLAN.md` for the schedule.
   Check `GET /health` and `GET /schema` against the seeded database.
   Choose a question from `GET /examples` and send it to `POST /ask` as
   the single JSON field `question`.
-- Run frontend: _TBD_
+- With the local API at `http://127.0.0.1:8000`, run `npm ci` and
+  `npm run dev` in `frontend/` using Node 24. Both Vite servers proxy
+  requests to FastAPI. Keep provider credentials on the backend.
+- Run `npm test` in `frontend/` with Chrome installed and the API in
+  demo mode. This builds and checks the production UI. Use
+  `npm test -- --capture` to refresh the three step 3 screenshots only
+  when intended. Inspect the images and rerun the Python checks below.
 - Run tests with `python -m unittest discover -v`.
 - Run `python -m eval.run --mode demo` offline. Use `--mode model` only
   for a configured provider. Report both modes separately and preserve

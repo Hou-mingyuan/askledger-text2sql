@@ -31,6 +31,41 @@ instead of trusted.
 5. The response includes the executed SQL, columns, rows, a short explanation,
    the mode, the attempt count and the snapshot date.
 
+## Try the Vue workspace
+
+![Ten suppliers ranked by overdue invoices beside the executed SQL](docs/evidence/step-3-desktop.png)
+
+[Mobile results](docs/evidence/step-3-mobile.png) ·
+[Guardrail rejection](docs/evidence/step-3-guardrail.png) ·
+[Browser test output](docs/evidence/step-3-browser.txt) ·
+[Backend test output](docs/evidence/step-3-backend.txt)
+
+Start the [seeded API](AGENTS.md#commands-fill-in-as-they-land) on
+`http://127.0.0.1:8000` with `LLM_API_KEY` unset. In another terminal
+with Node.js 24 and npm, run these commands from the repository root.
+
+```sh
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+Open [AskLedger](http://127.0.0.1:5173). Choose an example, review the
+question and press **Run query** or Enter. **Examples** searches all 20
+demo questions. **Copy SQL** copies the statement returned by the API,
+including the enforced row limit. **View schema** lists the five tables.
+
+In demo mode, **Test guardrail** submits a question about the internal
+database catalog to the same endpoint. The API rejects it and the page
+shows the reason. Use **Browse examples** to return to a supported question.
+With a configured model, you can also type new questions. The browser sends
+only the question and needs no provider credentials.
+
+With Chrome installed and the demo API running, use `npm test` in
+`frontend/` to build and test the production UI. Playwright starts a
+temporary preview server and checks the results against the reference rows.
+Use `npm test -- --capture` to regenerate the screenshots.
+
 ## Evaluation on the 2026-12-28 snapshot
 
 | Mode | Result | What it measures |
@@ -52,13 +87,13 @@ that supports JSON mode. Running `python -m eval.run --mode model` sends the
 run reports accuracy on the first attempt and after at most one repair.
 Missing configuration or service interruptions leave the run unscored.
 
-## Planned stack
+## Stack
 
 - **Backend:** Python + FastAPI, SQLite, OpenAI-compatible LLM endpoint
   (key via environment variable only)
-- **Frontend:** Vue 3 single-page app
+- **Frontend:** Vue 3 single-page app, Vite, locally bundled fonts and icons
 - **Evaluation:** 20 questions with expected results, scored through FastAPI
-- **Run:** Docker Compose, one command
+- Run the API and UI locally. Docker Compose is planned.
 
 ## Roadmap
 
@@ -66,7 +101,7 @@ Missing configuration or service interruptions leave the run unscored.
 - [x] Seed data generator (suppliers, purchase orders, invoices, payments,
       inventory)
 - [x] Text2SQL pipeline with read-only guardrails + unit tests
-- [ ] Vue 3 UI: question box, example chips, SQL view, results, chart
+- [x] Vue 3 workspace with questions, examples, SQL, results and guardrail feedback
 - [x] 20-question evaluation set and offline accuracy report
 - [ ] Docker Compose + live demo deployment
 - [ ] Codex Evidence Pack (see `docs/EVIDENCE.md`)
