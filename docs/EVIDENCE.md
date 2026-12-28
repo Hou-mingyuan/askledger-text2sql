@@ -66,6 +66,21 @@ Each entry links to the commit(s) it produced.
 - **Iteration:** The initial API check failed before the entry point existed.
   An adapter deprecation warning during that run led to testing directly
   through HTTPX's ASGI transport. The live check uses a separate HTTP client.
+- **API commit:** [b27508d](https://github.com/Hou-mingyuan/askledger-text2sql/commit/b27508d).
+  The combined seed and API suite passed 11 tests including recovery after
+  a SQLite lock was released.
+- **Query policy:** `backend/guardrails.py` parses a single SQLite SELECT,
+  checks table references and limits the outer query to 100 rows. The cap
+  leaves room for all 67 late orders in the initial example. A read-only
+  URI, query-only mode, SQLite authorization and a one-second execution
+  deadline also apply on every query connection.
+- **Iteration:** The first guardrail run passed 14 of 15 tests. A legal
+  `COUNT(*)` read retained the input table's capitalization in SQLite's
+  callback. Both layers now use one table-name policy. A second read-only
+  Codex review reproduced an SKU grouping failure after SQLGlot rendered
+  `substr` as `SUBSTRING`. Added a grouping regression test and authorized
+  both SQLite spellings. Additional failing tests showed that non-finite
+  numbers and binary values needed rejection before JSON serialization.
 
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
