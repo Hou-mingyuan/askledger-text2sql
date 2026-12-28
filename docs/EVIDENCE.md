@@ -31,6 +31,33 @@ Each entry links to the commit(s) it produced.
   `docs/PLAN.md`.
 - **Next Codex session:** seed-data generator + backend skeleton.
 
+## 2026-12-28 — Build and test the SQLite foundation (step 1)
+
+- **Goal:** Make the five-table synthetic dataset reproducible, expose health
+  and schema in FastAPI, and enforce read-only SQL in code before wiring up
+  question answering.
+- **Model / effort:** Codex thread settings `gpt-6.3-astra` / `max`. The
+  existing setting was retained for the query policy and its independent
+  verification. No token or cost estimate is used.
+- **Prompt:** Read the six project files, restate scope, await approval,
+  then implement only the first milestone. Run each change, preserve test
+  output and stop for review before starting the question pipeline.
+- **Starting point:** Read the scope, working rules, plan, evidence log,
+  schema and five initial questions at `2f0b427`. The owner approved step 1.
+- **Seed output:** `python -m data.seed` generated 12 suppliers, 216 purchase
+  orders, 183 invoices, 185 payments and 60 inventory items. The snapshot
+  date is 2026-12-28. Two independent builds produced identical SQL dumps.
+  `PRAGMA integrity_check` returned `ok` and `foreign_key_check` returned no rows.
+- **Iteration:** The first seed test run failed on the missing data module.
+  Added the generator and checked status, payment totals in cents and dates.
+  A read-only Codex review confirmed 67 orders over seven days late, six at
+  exactly seven days and 18 products below reorder level. For evaluation,
+  distinguish unpaid status from open balances and use Q3 2026 as the
+  previous quarter. These checks do not score model accuracy.
+- **Verification:** `python -m unittest tests.test_seed -v` passed six tests,
+  including refusal to overwrite an existing file and cleanup after an
+  interrupted build.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

@@ -43,9 +43,11 @@ API key. See `README.md` for scope and `docs/PLAN.md` for the schedule.
 
 ## Commands (fill in as they land)
 
-- Seed the database: _TBD_
+- Seed once with `python -m data.seed` from the repository root (Python 3.13).
+  Set `DATABASE_PATH` to a fresh file to generate another snapshot. Existing
+  files are preserved. Resolve relative business dates against 2026-12-28.
 - Run backend: _TBD_
 - Run frontend: _TBD_
-- Run tests: _TBD_
+- Run tests with `python -m unittest discover -v`.
 - Run evaluation: _TBD_
 - Run everything: `docker compose up` _(planned)_
