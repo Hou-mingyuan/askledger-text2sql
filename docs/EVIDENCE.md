@@ -129,6 +129,35 @@ offline example provider and the scored evaluation belong to step 2.
   bytes matched the original snapshot. The working virtual environment
   supplied the dependencies for this second run.
 
+## 2026-12-28 — Build and evaluate question answering (step 2)
+
+- **Goal** Answer natural-language questions on the fixed snapshot and
+  score the results of 20 questions against independent expectations.
+- **Model / effort** The Codex thread used `gpt-6.3-astra` at `max`.
+  I kept this setting to check the execution boundary and the independent
+  scoring logic. This records the coding session, separate from any model
+  the application might call.
+- **Prompt** The owner approved step 2 only. Route every SQL candidate,
+  including offline examples and repairs, through the same guardrails.
+  Give each question an expected result. Report offline and model scores
+  separately and stop for review after this milestone.
+- **Baseline** At `a2947a7` all 31 tests passed. The five existing questions
+  lacked expected rows. No application key was configured. Reading the
+  snapshot as records and grouping with Python gave ten suppliers with
+  overdue invoices, five invoices marked unpaid, 67 orders more than seven
+  days late, 18 items below reorder level and 12 suppliers paid in Q3 2026.
+
+### Offline question answering
+
+The first six request tests exposed the missing routes (HTTP 404). I added
+`GET /examples` and `POST /ask`, rejected extra input fields and routed the
+bundled SQL through `guardrails.execute_query`. The tests block outbound
+socket connections and observe one real guardrail call for every example.
+The separate catalog example reached the table policy and returned HTTP
+422. Unknown questions never supplied a SQL candidate. Uvicorn returned
+10, 3, 67, 18 and 12 rows for the five original questions. The snapshot
+bytes stayed unchanged and all 37 tests passed.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**
