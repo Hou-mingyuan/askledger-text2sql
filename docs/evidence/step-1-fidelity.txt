@@ -1,0 +1,97 @@
+test_health_reports_the_snapshot_without_a_key (tests.test_api.ApiTests.test_health_reports_the_snapshot_without_a_key) ... ok
+test_incomplete_or_unreadable_snapshot_is_unavailable (tests.test_api.ApiTests.test_incomplete_or_unreadable_snapshot_is_unavailable) ... ok
+test_locked_snapshot_recovers_after_release (tests.test_api.ApiTests.test_locked_snapshot_recovers_after_release) ... ok
+test_missing_database_is_never_created_by_a_request (tests.test_api.ApiTests.test_missing_database_is_never_created_by_a_request) ... ok
+test_schema_reads_live_columns_and_ignores_other_tables (tests.test_api.ApiTests.test_schema_reads_live_columns_and_ignores_other_tables) ... ok
+test_clamp_limit_and_preserve_smaller_requests (tests.test_guardrails.GuardrailTests.test_clamp_limit_and_preserve_smaller_requests) ... ok
+test_count_accepts_mixed_case_and_qualified_table_names (tests.test_guardrails.GuardrailTests.test_count_accepts_mixed_case_and_qualified_table_names) ... ok
+test_force_limit_on_unbounded_and_nested_queries (tests.test_guardrails.GuardrailTests.test_force_limit_on_unbounded_and_nested_queries) ... ok
+test_function_allowlist (tests.test_guardrails.GuardrailTests.test_function_allowlist) ... ok
+test_invalid_input_and_query_errors_are_distinct_from_policy (tests.test_guardrails.GuardrailTests.test_invalid_input_and_query_errors_are_distinct_from_policy) ... ok
+test_only_select_statements (tests.test_guardrails.GuardrailTests.test_only_select_statements) ... ok
+test_reject_ddl (tests.test_guardrails.GuardrailTests.test_reject_ddl) ... ok
+test_reject_dml (tests.test_guardrails.GuardrailTests.test_reject_dml) ... ok
+test_reject_multiple_statements (tests.test_guardrails.GuardrailTests.test_reject_multiple_statements) ... ok
+test_reject_negative_or_computed_limits (tests.test_guardrails.GuardrailTests.test_reject_negative_or_computed_limits) ... ok
+test_reject_sql_comments (tests.test_guardrails.GuardrailTests.test_reject_sql_comments) ... ok
+test_results_are_json_compatible (tests.test_guardrails.GuardrailTests.test_results_are_json_compatible) ... ok
+test_row_cap_changes_only_the_outer_count (tests.test_guardrails.GuardrailTests.test_row_cap_changes_only_the_outer_count) ... ok
+test_row_cap_preserves_sqlite_casts_and_results (tests.test_guardrails.GuardrailTests.test_row_cap_preserves_sqlite_casts_and_results) ... ok
+test_single_select_allows_aggregates_joins_and_quoted_text (tests.test_guardrails.GuardrailTests.test_single_select_allows_aggregates_joins_and_quoted_text) ... ok
+test_sku_prefix_grouping_supports_both_sqlite_spellings (tests.test_guardrails.GuardrailTests.test_sku_prefix_grouping_supports_both_sqlite_spellings) ... ok
+test_sqlite_connection_is_read_only (tests.test_guardrails.GuardrailTests.test_sqlite_connection_is_read_only) ... ok
+test_sqlite_rechecks_table_policy_at_execution (tests.test_guardrails.GuardrailTests.test_sqlite_rechecks_table_policy_at_execution) ... ok
+test_table_allowlist_including_joins_and_subqueries (tests.test_guardrails.GuardrailTests.test_table_allowlist_including_joins_and_subqueries) ... ok
+test_timeout_interrupts_real_query_and_next_query_works (tests.test_guardrails.GuardrailTests.test_timeout_interrupts_real_query_and_next_query_works) ... ok
+test_examples_cover_date_and_quantity_boundaries (tests.test_seed.SeedTests.test_examples_cover_date_and_quantity_boundaries) ... ok
+test_existing_file_is_preserved (tests.test_seed.SeedTests.test_existing_file_is_preserved) ... ok
+test_failed_seed_leaves_no_partial_snapshot (tests.test_seed.SeedTests.test_failed_seed_leaves_no_partial_snapshot) ... ok
+test_invoices_match_received_orders_and_supplier_terms (tests.test_seed.SeedTests.test_invoices_match_received_orders_and_supplier_terms) ... ok
+test_payments_reconcile_in_cents_and_statuses_match_the_snapshot (tests.test_seed.SeedTests.test_payments_reconcile_in_cents_and_statuses_match_the_snapshot) ... ok
+test_reproducible_five_table_snapshot (tests.test_seed.SeedTests.test_reproducible_five_table_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.540s
+
+OK
+MATCH SELECT CAST(issue_date AS DATE) AS period, COUNT(*) FROM invoices GROUP BY 1 ORDER BY 1 LIMIT 3
+SQLite and guarded result: [(2026, 183)]
+MATCH SELECT CAST(amount AS INTEGER) AS whole, amount FROM invoices ORDER BY invoice_id LIMIT 2
+MATCH SELECT CAST(quantity_on_hand AS REAL)/reorder_level AS stock_ratio FROM inventory ORDER BY sku LIMIT 3
+MATCH SELECT SUM(quantity_on_hand) / COUNT(*) AS mean_quantity FROM inventory LIMIT 100
+MATCH SELECT SUM(status='overdue') * 1.0 / COUNT(*) AS overdue_share FROM invoices LIMIT 100
+MATCH SELECT 100 * COUNT(*) FILTER (WHERE status = 'paid') / COUNT(*) AS paid_pct FROM invoices LIMIT 100
+MATCH SELECT supplier_id, SUM(total_amount) / COUNT(*) AS mean_order FROM purchase_orders GROUP BY 1 ORDER BY 1 LIMIT 3
+MATCH SELECT invoice_id, CAST(amount AS NUMERIC) FROM invoices ORDER BY invoice_id LIMIT 2
+MATCH SELECT sku, CAST(quantity_on_hand AS NUMERIC) / reorder_level AS coverage FROM inventory ORDER BY sku LIMIT 4
+SQLite and guarded result: [('ELE-001', 1), ('ELE-002', 1), ('ELE-003', 0), ('ELE-004', 1)]
+MATCH SELECT sku, quantity_on_hand / reorder_level AS coverage FROM inventory ORDER BY sku LIMIT 4
+MATCH SELECT strftime('%Y-%m', issue_date) AS month, COUNT(*) FROM invoices GROUP BY month ORDER BY month DESC LIMIT 3
+MATCH SELECT invoice_id, CAST(issue_date AS INTEGER) FROM invoices ORDER BY invoice_id LIMIT 2
+Python 3.13.14 SQLite 3.53.1 FastAPI 0.169.1 SQLGlot 30.41.0
+integrity_check ok
+foreign_key_check errors 0
+single SELECT => SELECT name FROM suppliers ORDER BY name LIMIT 1 => 1 rows
+no explicit limit => SELECT invoice_id FROM invoices ORDER BY invoice_id LIMIT 100 => 100 rows
+large limit => SELECT invoice_id FROM invoices ORDER BY invoice_id LIMIT 100 => 100 rows
+date boundary => SELECT po_id FROM purchase_orders WHERE received_date > DATE(expected_date, '+7 days') ORDER BY po_id LIMIT 100 => 67 rows
+SKU groups => SELECT substr(sku, 1, 3), count(*) FROM inventory GROUP BY 1 ORDER BY 1 LIMIT 100 => 3 rows
+[('ELE', 20), ('HAR', 20), ('PAC', 20)]
+non-SELECT => QueryRejected Only a single SELECT is allowed
+table allowlist => QueryRejected Only the five synthetic tables are available
+DDL => QueryRejected Only a single SELECT is allowed
+DML => QueryRejected Only a single SELECT is allowed
+multiple statements => QueryRejected Only a single SELECT is allowed
+comments => QueryRejected SQL comments are not allowed
+negative limit => QueryRejected LIMIT must be a non-negative integer
+Default timeout 1.0 s
+SELECT COUNT(*) FROM invoices a CROSS JOIN invoices b CROSS JOIN invoices c CROSS JOIN invoices d
+QueryTimeout after 1.001 s, SQLite: SQLITE_INTERRUPT
+Next query SELECT COUNT(*) FROM invoices LIMIT 100 => [(183,)]
+Database bytes unchanged
+Seeded snapshot, no API key
+Concurrent health check during a delayed schema request returned 200
+Delayed schema request completed with 200
+Client disconnected mid-request. Checking both endpoints again
+GET /health 200 {"as_of":"2026-12-28","status":"ok"}
+GET /schema 200 {"as_of":"2026-12-28","tables":{"inventory":{"category":"TEXT","last_restocked":"TEXT","product_name":"TEXT","quantity_on_hand":"INTEGER","reorder_level":"INTEGER","sku":"TEXT","unit_cost":"REAL","warehouse":"TEXT"},"invoices":{"amount":"REAL","currency":"TEXT","due_date":"TEXT","invoice_id":"INTEGER","issue_date":"TEXT","po_id":"INTEGER","status":"TEXT","supplier_id":"INTEGER"},"payments":{"amount":"REAL","invoice_id":"INTEGER","method":"TEXT","payment_date":"TEXT","payment_id":"INTEGER"},"purchase_orders":{"currency":"TEXT","expected_date":"TEXT","order_date":"TEXT","po_id":"INTEGER","received_date":"TEXT","status":"TEXT","supplier_id":"INTEGER","total_amount":"REAL"},"suppliers":{"category":"TEXT","country":"TEXT","created_at":"TEXT","name":"TEXT","payment_terms_days":"INTEGER","supplier_id":"INTEGER"}}}
+Tables 5 columns 35
+POST /schema 405 {"detail":"Method Not Allowed"}
+Missing snapshot
+GET /health 503 {"detail":"Synthetic database unavailable"}
+GET /schema 503 {"detail":"Synthetic database unavailable"}
+Uvicorn stopped. All HTTP checks passed.
+Clean archive check 5c96a038c4cd90e029cfd0386d6ecffd25c16480
+Synthetic snapshot as of 2026-12-28
+suppliers 12
+purchase_orders 216
+invoices 183
+payments 185
+inventory 60
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 0.676s
+
+OK
+Fresh seed matches the working database byte for byte
+Temporary export removed

@@ -124,6 +124,10 @@ offline example provider and the scored evaluation belong to step 2.
   agree with native SQLite. Both LIMIT syntaxes preserved the offset and
   inner query. A four-way join was interrupted after 1.001 s, the next
   query counted 183 invoices, and both live GET routes returned 200.
+- **Commit** [5c96a03](https://github.com/Hou-mingyuan/askledger-text2sql/commit/5c96a038c4cd90e029cfd0386d6ecffd25c16480)
+  passed all 31 tests again in a clean export with a fresh database. Its
+  bytes matched the original snapshot. The working virtual environment
+  supplied the dependencies for this second run.
 
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
