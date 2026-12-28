@@ -1,0 +1,9 @@
+Seeded snapshot, no API key
+GET /health 200 {"as_of":"2026-12-28","status":"ok"}
+GET /schema 200 {"as_of":"2026-12-28","tables":{"inventory":{"category":"TEXT","last_restocked":"TEXT","product_name":"TEXT","quantity_on_hand":"INTEGER","reorder_level":"INTEGER","sku":"TEXT","unit_cost":"REAL","warehouse":"TEXT"},"invoices":{"amount":"REAL","currency":"TEXT","due_date":"TEXT","invoice_id":"INTEGER","issue_date":"TEXT","po_id":"INTEGER","status":"TEXT","supplier_id":"INTEGER"},"payments":{"amount":"REAL","invoice_id":"INTEGER","method":"TEXT","payment_date":"TEXT","payment_id":"INTEGER"},"purchase_orders":{"currency":"TEXT","expected_date":"TEXT","order_date":"TEXT","po_id":"INTEGER","received_date":"TEXT","status":"TEXT","supplier_id":"INTEGER","total_amount":"REAL"},"suppliers":{"category":"TEXT","country":"TEXT","created_at":"TEXT","name":"TEXT","payment_terms_days":"INTEGER","supplier_id":"INTEGER"}}}
+Tables 5 columns 35
+POST /schema 405 {"detail":"Method Not Allowed"}
+Missing snapshot
+GET /health 503 {"detail":"Synthetic database unavailable"}
+GET /schema 503 {"detail":"Synthetic database unavailable"}
+Uvicorn stopped. All HTTP checks passed.

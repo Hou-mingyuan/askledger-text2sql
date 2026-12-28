@@ -46,7 +46,9 @@ API key. See `README.md` for scope and `docs/PLAN.md` for the schedule.
 - Seed once with `python -m data.seed` from the repository root (Python 3.13).
   Set `DATABASE_PATH` to a fresh file to generate another snapshot. Existing
   files are preserved. Resolve relative business dates against 2026-12-28.
-- Run backend: _TBD_
+- Install with `python -m pip install -r backend/requirements-dev.txt` in a
+  virtual environment, then run `python -m uvicorn backend.main:app`.
+  Check `GET /health` and `GET /schema` against the seeded database.
 - Run frontend: _TBD_
 - Run tests with `python -m unittest discover -v`.
 - Run evaluation: _TBD_

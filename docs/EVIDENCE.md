@@ -57,6 +57,15 @@ Each entry links to the commit(s) it produced.
 - **Verification:** `python -m unittest tests.test_seed -v` passed six tests,
   including refusal to overwrite an existing file and cleanup after an
   interrupted build.
+- **Seed commit:** [8dbed8c](https://github.com/Hou-mingyuan/askledger-text2sql/commit/8dbed8c).
+- **FastAPI output:** `backend/main.py` exposes health and live schema
+  introspection through read-only database connections. Uvicorn on loopback
+  without an API key returned HTTP 200 on both routes with five tables and
+  35 columns. A missing database returned HTTP 503 on both routes. A POST
+  to the schema route returned HTTP 405. See the [HTTP transcript](evidence/step-1-http.txt).
+- **Iteration:** The initial API check failed before the entry point existed.
+  An adapter deprecation warning during that run led to testing directly
+  through HTTPX's ASGI transport. The live check uses a separate HTTP client.
 
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
