@@ -251,6 +251,58 @@ It gives no estimate of performance on arbitrary questions. The model
 configuration was absent throughout the scored run. The controls are
 excluded from the reported result.
 
+## 2026-12-28 — Step 3, Vue query interface
+
+- **Stage** — Frontend implementation and browser acceptance, starting
+  from `34f9e6b`.
+- **Model and effort** — Codex `gpt-6.3-astra` with `max` reasoning, as shown
+  by the session settings. This session covers the API contract, accessible
+  interaction states and independent checks against the running service.
+- **Prompt** — Prioritize asking a question, browsing examples, reviewing
+  the SQL and result table, and explaining a real guardrail rejection.
+  Capture desktop and phone widths. Keep charts and history optional.
+- **Baseline** — All 57 Python tests passed before the frontend changes.
+  The API supplies examples and a separate demo guardrail question. I will
+  use the same question submission path for both and check the HTTP response
+  behind each screenshot. All development files stay on drive D.
+
+### Connect the workspace to FastAPI
+
+The first npm resolution could not find the matching Vue 3.5.48 DOM
+compiler in the available metadata. I pinned Vue 3.5.46 and generated a
+lockfile. The Vite production build succeeded. Fonts and icons ship with
+the UI, so the demo needs no third-party browser requests.
+
+The first Chrome pass used the Vite dev server and the running local
+FastAPI process. I selected the overdue invoice question, ran it, tried
+the catalog question with Test guardrail, and ran the unpaid totals at
+390 CSS pixels. I observed HTTP 200, 422 and 200 in that order. The
+screens showed 10 suppliers, the five-table restriction, then 3 currencies.
+I am checking all 20 responses against their rendered SQL and cells and
+asking a separate read-only reviewer to check the interface contract.
+
+The separate review could not start. The session provider rejected the
+parallel agent request with HTTP 403. No agent review is claimed. I will
+repeat the checks from an isolated build and inspect the staged changes
+myself. A direct comparison through FastAPI found exact column and row
+matches for all 20 examples on the local snapshot.
+
+### Compare the browser with the reference data
+
+The production preview connected to the running FastAPI demo. Chrome
+rendered the exact SQL, explanation, columns and values from all 20
+responses. The returned columns and all 174 rows also matched the fixed
+evaluation file. Clicking Test guardrail produced HTTP 422 with
+`query_rejected` and removed the old table and SQL. Search and Enter
+then ran another example successfully.
+
+At 320 pixels the first question needed horizontal scrolling to see its
+counts. At 390 pixels the long average question overflowed its input by
+4 pixels. A new 320-pixel check failed on q01. I allowed names to wrap
+inside mobile table cells and sized the question field by line height
+including padding. The rerun passed for q01 and q15 at 320 pixels, the
+390-pixel touch case and the full desktop run.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**
