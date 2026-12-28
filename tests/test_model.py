@@ -168,6 +168,12 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("placeholder-for-tests", response.text)
                 self.execute.assert_not_called()
 
+    async def test_invalid_completion_is_distinct_from_transport_failure(self):
+        response = await self.ask(completion(123))
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(response.json()["detail"]["code"], "invalid_model_output")
+        self.execute.assert_not_called()
+
     async def test_incomplete_configuration_is_not_demo_mode(self):
         for config in ({"LLM_MODEL": "  "}, {"LLM_BASE_URL": "http://example.invalid/v1"}):
             client = await self.make_client(**config)

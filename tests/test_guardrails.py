@@ -151,10 +151,14 @@ class GuardrailTests(unittest.TestCase):
 
     def test_row_cap_preserves_sqlite_casts_and_results(self):
         queries = (
-            "SELECT CAST(issue_date AS DATE) AS period, COUNT(*) FROM invoices "
-            "GROUP BY 1 ORDER BY 1",
-            "SELECT sku, CAST(quantity_on_hand AS NUMERIC) / reorder_level AS coverage "
-            "FROM inventory ORDER BY sku LIMIT 4",
+            (
+                "SELECT CAST(issue_date AS DATE) AS period, COUNT(*) FROM invoices "
+                "GROUP BY 1 ORDER BY 1"
+            ),
+            (
+                "SELECT sku, CAST(quantity_on_hand AS NUMERIC) / reorder_level AS coverage "
+                "FROM inventory ORDER BY sku LIMIT 4"
+            ),
         )
         with read_only(self.path) as db:
             for sql in queries:

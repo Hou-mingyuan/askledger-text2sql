@@ -194,6 +194,39 @@ while a delayed reply hit the test timeout and returned 504. All four
 failures had zero SQL candidates. The next request succeeded. This tested
 transport and error handling only. No external model was scored.
 
+**Model and repair commit** [a257255](https://github.com/Hou-mingyuan/askledger-text2sql/commit/a257255ffda7b9cdc86bdb7f935902dbc592a95c).
+
+### Score through the API
+
+The scoring contract compares complete result rows, including duplicates,
+with explicit ranking checks. It tolerates alias and column-order changes.
+The CLI selects demo or model before sending questions and checks the
+reported mode. Missing model configuration must produce no score.
+
+The new test module first failed to import the scoring script. After
+implementing it, all seven scoring tests passed. The CLI matched 20 of
+20 offline questions and exited with code 2 and no model score without
+an API key. A deliberate test changed three answers in memory. It flagged
+q02 (missing rows), q10 (wrong count) and q16 (restricted table) and
+continued through q20. These faults were only in the test process.
+
+Reviewing the code showed that a provider outage could still be reported
+as wrong model answers. I will test how the scorer handles unavailable
+services, invalid generated output and correct results after a repair.
+
+The outage test reproduced a misleading score and the repair test exposed
+that only the final result was reported. The runner now withholds all
+percentages if any question encounters a service interruption. An invalid
+completion, a guardrail rejection or an over-budget query counts as a
+failed answer. A complete model run reports first-attempt and final
+accuracy separately. These branches were tested with simulated responses.
+The model prompt now also lists the executor's allowed functions.
+
+All 57 tests passed in the working environment. Ruff flagged implicit
+string concatenation in two existing cast tests. Parentheses made the
+boundaries explicit without changing the SQL. Lint and format checks
+passed across the backend, data, evaluation and test code.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

@@ -11,7 +11,13 @@ from pydantic import BaseModel
 
 from backend import demo, guardrails
 from backend.database import DatabaseUnavailable, read_schema
-from backend.model import ChatModel, ModelConfigurationError, ModelTimeout, ModelUnavailable
+from backend.model import (
+    ChatModel,
+    InvalidModelOutput,
+    ModelConfigurationError,
+    ModelTimeout,
+    ModelUnavailable,
+)
 from backend.pipeline import UnsupportedQuestion, answer_question
 from backend.questions import Answer, Question
 from data import AS_OF, database_path
@@ -90,6 +96,10 @@ def create_app(path: Path, *, demo_only: bool = False) -> FastAPI:
             raise error(503, "model_configuration", "Check LLM_MODEL and LLM_BASE_URL.") from None
         except ModelTimeout:
             raise error(504, "model_timeout", "The model timed out.") from None
+        except InvalidModelOutput:
+            raise error(
+                502, "invalid_model_output", "The model returned an invalid proposal."
+            ) from None
         except ModelUnavailable:
             raise error(
                 502, "model_unavailable", "The model did not return a usable response."
