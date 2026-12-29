@@ -5,6 +5,7 @@ back **reviewable, read-only SQL** plus the result table — no hand-written
 queries, no blind trust in a chatbot answer.
 
 Built for the GeeksforGeeks × OpenAI Build with Codex workshop.
+[Release v0.1.0](https://github.com/Hou-mingyuan/askledger-text2sql/releases/tag/v0.1.0) ·
 [Evidence Pack](docs/EVIDENCE.md) · [20-question report](docs/evidence/step-2-evaluation.txt)
 
 ## Start from a clean checkout
@@ -15,7 +16,8 @@ the base images and install packages. Docker builds Vue and generates the
 synthetic SQLite snapshot. No host Python, Node, database, `.env` file or
 API key is required. Compose passes no model settings from the host.
 
-Download and extract the source ZIP or run the following commands.
+For a prebuilt Linux x86-64 image, skip to [Run offline](#run-offline).
+To build locally, extract the source ZIP or clone the repository.
 
 ```sh
 git clone https://github.com/Hou-mingyuan/askledger-text2sql.git
@@ -50,6 +52,27 @@ and network when done.
 ```sh
 docker compose down
 ```
+
+## Run offline
+
+On a machine with Docker for Linux x86-64 and Compose, use the three
+attachments from [v0.1.0](https://github.com/Hou-mingyuan/askledger-text2sql/releases/tag/v0.1.0).
+Put `askledger-0.1.0-linux-amd64.tar.gz`, `docker-compose.yml` and
+`SHA256SUMS` in the same empty directory. Transfer all three files before
+disconnecting. You can check both downloads with `sha256sum -c SHA256SUMS`
+on Linux or compare `Get-FileHash *.gz, docker-compose.yml` with `SHA256SUMS`
+in PowerShell. Keep the image archive compressed.
+
+```sh
+docker image load -i askledger-0.1.0-linux-amd64.tar.gz
+docker compose up --no-build --pull never --wait
+docker compose exec -T askledger python check_demo.py
+```
+
+Open [AskLedger](http://127.0.0.1:8000) and try the same example above.
+Use `docker compose down` to stop. The saved image stays available for
+the next offline start. The [clean build and offline test log](docs/evidence/step-4-compose.txt)
+shows the expected output. The release was tested on Linux x86-64.
 
 ## The problem
 
@@ -131,24 +154,22 @@ that supports JSON mode. Running `python -m eval.run --mode model` sends the
 run reports accuracy on the first attempt and after at most one repair.
 Missing configuration or service interruptions leave the run unscored.
 
-## Stack
+## Requirements for a future public demo
 
-- **Backend:** Python + FastAPI, SQLite, OpenAI-compatible LLM endpoint
-  (key via environment variable only)
-- **Frontend:** Vue 3 single-page app, Vite, locally bundled fonts and icons
-- **Evaluation:** 20 questions with expected results, scored through FastAPI
-- **Packaging** Docker Compose serves the UI and API together on loopback.
+This release runs locally. No public service has been deployed.
 
-## Roadmap
-
-- [x] Scope, schema design, submission plan
-- [x] Seed data generator (suppliers, purchase orders, invoices, payments,
-      inventory)
-- [x] Text2SQL pipeline with read-only guardrails + unit tests
-- [x] Vue 3 workspace with questions, examples, SQL, results and guardrail feedback
-- [x] 20-question evaluation set and offline accuracy report
-- [ ] Docker Compose and a verified runnable release
-- [ ] Codex Evidence Pack (see `docs/EVIDENCE.md`)
+- Choose a host that can build the Dockerfile or run the Linux x86-64 image.
+  The single non-root process serves Vue and FastAPI together. Route HTTPS
+  traffic to container port 8000 and probe `GET /health` for HTTP 200.
+- Provide a public hostname, TLS, request and concurrency limits, health
+  monitoring and a rollback image. Keep request bodies and credentials out
+  of logs. Test the interface and query recovery through the public origin.
+- Keep demo mode for a keyless public instance. The image includes the
+  synthetic snapshot, fonts and scripts. It needs no external database,
+  persistent volume or runtime provider connection.
+- If model access is enabled later, add server-side secret injection,
+  provider egress, access controls, a spending cap and a separate model
+  evaluation. Never embed credentials in Vue or a build argument.
 
 ## Repository layout
 

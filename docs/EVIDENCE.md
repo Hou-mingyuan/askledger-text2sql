@@ -1,18 +1,46 @@
 # Codex Evidence Pack — AskLedger
 
-Log of how this project was built across the workshop lifecycle stages
-(Understand → Automate), which models were used, and at what reasoning
-effort. Entries are written when the work happens, not reconstructed later.
-Each entry links to the commit(s) it produced.
+## Review the four steps
 
-## How to read this log
+[Run the demo](../README.md#start-from-a-clean-checkout) ·
+[Download v0.1.0](https://github.com/Hou-mingyuan/askledger-text2sql/releases/tag/v0.1.0) ·
+[Read the development history](https://github.com/Hou-mingyuan/askledger-text2sql/commits/main/)
 
-- **Stage** — lifecycle stage of the session (exact stage names per the
-  workshop materials; to be aligned once confirmed).
-- **Model / effort** — model used and reasoning effort chosen, with the
-  reason. Cheap tasks get cheap settings on purpose.
-- **Prompt** — the key instruction, summarized.
-- **Output** — what actually landed, and where.
+AskLedger turns questions about a synthetic finance and supply-chain snapshot
+into reviewable, bounded SQL and result tables. Start with the unpaid totals
+example, then try **Test guardrail**. The same endpoint handles both requests.
+
+| Step | What to check | Evidence |
+| --- | --- | --- |
+| 1. Data, API and SQL policy | Five synthetic tables, live schema and health. A four-way join hit the one-second timeout. The next query counted 183 invoices. | [HTTP](evidence/step-1-http.txt) · [Query limits](evidence/step-1-query.txt) · [SQLite fidelity](evidence/step-1-fidelity.txt) |
+| 2. Question answering and evaluation | `POST /ask` returned all 174 expected rows across 20 offline questions. No failures. A simulated provider tested one guarded repair and error paths. | [Expected rows](../eval/questions.json) · [Per-question scores](evidence/step-2-evaluation.txt) · [Simulated provider](evidence/step-2-mock.txt) |
+| 3. Vue workspace | Inspect the SQL next to the table and see the policy rejection replace an earlier result. Chrome also checked retry and interrupted requests. | [Desktop](evidence/step-3-desktop.png) · [Mobile](evidence/step-3-mobile.png) · [Real 422](evidence/step-3-guardrail.png) · [Browser output](evidence/step-3-browser.txt) |
+| 4. Packaging and automation | A clean checkout served the UI and API with one Compose command. The image loaded from disk and answered queries with external networking disabled. | [Build and reload](evidence/step-4-compose.txt) · [59 tests, demo evaluation and Chrome](evidence/step-4-tests.txt) · [Workflow](../.github/workflows/compose.yml) |
+
+**Scope of the result** The offline score is **20/20 (100%)** for bundled
+SQL on the 2026-12-28 snapshot. Live model accuracy is unmeasured. Mobile
+checks used Chrome touch emulation. Charts and history were deferred.
+The deliverable is a runnable release. Public hosting remains undecided.
+
+**Codex usage** The dated entries below record the owner's instructions,
+the model and reasoning settings, implementation choices, observed failures,
+corrections and commits. The coding sessions used `gpt-6.3-astra` at `max`
+throughout. Planning predates those sessions. No token or cost totals are
+claimed. Later requests for separate reviewers were declined by the service,
+so those checks used isolated copies and real browser runs in the main session.
+
+### Trace the SQL policy to tests
+
+The [executor](../backend/guardrails.py) checks each proposal. See the
+[test code](../tests/test_guardrails.py) and the [full Linux test output](evidence/step-4-tests.txt).
+
+| Rule | Passing regression tests |
+| --- | --- |
+| One SELECT, no extra statements or comments | `test_only_select_statements`, `test_reject_multiple_statements`, `test_reject_sql_comments` |
+| Five-table allowlist | `test_table_allowlist_including_joins_and_subqueries`, `test_sqlite_rechecks_table_policy_at_execution` |
+| No DDL or DML | `test_reject_ddl`, `test_reject_dml`, `test_sqlite_connection_is_read_only` |
+| Bounded results | `test_force_limit_on_unbounded_and_nested_queries`, `test_clamp_limit_and_preserve_smaller_requests` |
+| Deadline and recovery | `test_timeout_interrupts_real_query_and_next_query_works` |
 
 ---
 
@@ -433,11 +461,12 @@ Python sources matched the repository. SQLite reported `ok` and no foreign
 key errors. The release workflow will download the public assets on a new
 runner without a source checkout.
 
-<!-- Template for future entries:
-## YYYY-MM-DD — <stage>: <short title>
-- **Stage:**
-- **Model / effort:** (and why)
-- **Prompt:**
-- **Output:** (files/commits)
-- **What went wrong / iteration:**
--->
+**Verification logs and public download check** [cf5e542](https://github.com/Hou-mingyuan/askledger-text2sql/commit/cf5e5425d8251780f0b8e060027bed2767f6afd9).
+
+### Prepare the release
+
+I chose `v0.1.0` to match the UI package version and Linux x86-64 to match
+the tested image. The [README](../README.md#run-offline) covers both the
+source build and the prebuilt image. It includes a future hosting checklist.
+The review index links the original step records and test output, including
+the distinction between the offline score and unmeasured model accuracy.

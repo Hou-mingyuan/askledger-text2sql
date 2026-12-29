@@ -7,9 +7,13 @@ page states no timezone or exact cutoff time).
 
 ## What must be submitted
 
-- [ ] Public GitHub repo with real commit history and `AGENTS.md`
-- [ ] Codex Evidence Pack (`docs/EVIDENCE.md`, logged as work happens)
-- [ ] Live URL or a runnable release
+- [x] Public GitHub repo with real commit history and [agent instructions](../AGENTS.md)
+- [x] [Codex Evidence Pack](EVIDENCE.md) with dated entries for four steps
+- [x] [Runnable release](../README.md#run-offline) verified with a saved Docker image
+
+The owner selected the release option. The public host is undecided.
+The [deployment checklist](../README.md#requirements-for-a-future-public-demo)
+lists what a future live instance needs. Contest submission is still pending.
 
 Scoring weights: lifecycle coverage 30, Codex capability use 25,
 model/reasoning-effort discipline 20, working result & engineering craft 15,
@@ -25,13 +29,13 @@ certificate.
   error
 - Guardrails: single `SELECT`, table allowlist, no DDL/DML, forced
   `LIMIT`, timeout — each rule unit-tested
-- Vue 3 UI: question input, example chips, SQL view, result table, chart,
-  history
+- Vue 3 interface with question input, examples, SQL, results and guardrail
+  feedback. Chart and history were deferred under the cut list below.
 - 20 golden evaluation questions with a scoring script; accuracy reported
   in the README
 - Demo mode with no API key; Docker Compose one-command run; English README
 
-## Weekly schedule
+## Original weekly schedule
 
 - **21–27 Dec:** problem statement, schema, repo skeleton, `AGENTS.md`;
   first Codex session: seed data + backend skeleton. Light week.
