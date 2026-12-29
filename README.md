@@ -71,8 +71,9 @@ docker compose exec -T askledger python check_demo.py
 
 Open [AskLedger](http://127.0.0.1:8000) and try the same example above.
 Use `docker compose down` to stop. The saved image stays available for
-the next offline start. The [clean build and offline test log](docs/evidence/step-4-compose.txt)
-shows the expected output. The release was tested on Linux x86-64.
+the next offline start. See the [clean build and offline test](docs/evidence/step-4-compose.txt)
+and the [public download test](docs/evidence/step-4-release.txt) for the
+expected output on Linux x86-64.
 
 ## The problem
 
@@ -164,9 +165,14 @@ This release runs locally. No public service has been deployed.
 - Provide a public hostname, TLS, request and concurrency limits, health
   monitoring and a rollback image. Keep request bodies and credentials out
   of logs. Test the interface and query recovery through the public origin.
-- Keep demo mode for a keyless public instance. The image includes the
-  synthetic snapshot, fonts and scripts. It needs no external database,
-  persistent volume or runtime provider connection.
+- Use the read-only filesystem and synthetic SQLite snapshot shipped with
+  the image. Leave `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` and
+  `DATABASE_PATH` unset for the demo. It needs no external database,
+  persistent volume or provider connection. All fonts and scripts are local.
+- Allow storage for the image and a rollback copy. The v0.1.0 download is
+  53.3 MB and the uncompressed Docker archive is 153.3 MB. Measure CPU and
+  memory at the intended concurrency before setting host limits. No load
+  test or minimum memory requirement has been established.
 - If model access is enabled later, add server-side secret injection,
   provider egress, access controls, a spending cap and a separate model
   evaluation. Never embed credentials in Vue or a build argument.

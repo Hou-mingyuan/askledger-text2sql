@@ -15,7 +15,7 @@ example, then try **Test guardrail**. The same endpoint handles both requests.
 | 1. Data, API and SQL policy | Five synthetic tables, live schema and health. A four-way join hit the one-second timeout. The next query counted 183 invoices. | [HTTP](evidence/step-1-http.txt) · [Query limits](evidence/step-1-query.txt) · [SQLite fidelity](evidence/step-1-fidelity.txt) |
 | 2. Question answering and evaluation | `POST /ask` returned all 174 expected rows across 20 offline questions. No failures. A simulated provider tested one guarded repair and error paths. | [Expected rows](../eval/questions.json) · [Per-question scores](evidence/step-2-evaluation.txt) · [Simulated provider](evidence/step-2-mock.txt) |
 | 3. Vue workspace | Inspect the SQL next to the table and see the policy rejection replace an earlier result. Chrome also checked retry and interrupted requests. | [Desktop](evidence/step-3-desktop.png) · [Mobile](evidence/step-3-mobile.png) · [Real 422](evidence/step-3-guardrail.png) · [Browser output](evidence/step-3-browser.txt) |
-| 4. Packaging and automation | A clean checkout served the UI and API with one Compose command. The image loaded from disk and answered queries with external networking disabled. | [Build and reload](evidence/step-4-compose.txt) · [59 tests, demo evaluation and Chrome](evidence/step-4-tests.txt) · [Workflow](../.github/workflows/compose.yml) |
+| 4. Packaging and automation | A clean checkout served the UI and API with one Compose command. The image answered queries with external networking disabled. A fresh runner started the public downloads without a checkout. | [Build and reload](evidence/step-4-compose.txt) · [59 tests, demo evaluation and Chrome](evidence/step-4-tests.txt) · [Release verification](evidence/step-4-release.txt) |
 
 **Scope of the result** The offline score is **20/20 (100%)** for bundled
 SQL on the 2026-12-28 snapshot. Live model accuracy is unmeasured. Mobile
@@ -470,3 +470,46 @@ the tested image. The [README](../README.md#run-offline) covers both the
 source build and the prebuilt image. It includes a future hosting checklist.
 The review index links the original step records and test output, including
 the distinction between the offline score and unmeasured model accuracy.
+
+### Publish and verify v0.1.0
+
+GitHub published [v0.1.0](https://github.com/Hou-mingyuan/askledger-text2sql/releases/tag/v0.1.0)
+on 2026-12-29 at 02:15:40 UTC. The tag points to [4d3188a](https://github.com/Hou-mingyuan/askledger-text2sql/commit/4d3188a5287721a496bfef4e01be2dd0ddb23598),
+which added the four-step index and offline instructions. Its
+[clean rebuild](https://github.com/Hou-mingyuan/askledger-text2sql/actions/runs/52431333987)
+passed the same Compose, test, browser, reload and offline checks. The
+attached archive came from [the first run](https://github.com/Hou-mingyuan/askledger-text2sql/actions/runs/52430394997).
+Only documentation and workflows changed between those commits. The two
+builds produced different archive hashes. Use the hashes below to verify
+the published downloads.
+
+| Release file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `askledger-0.1.0-linux-amd64.tar.gz` | 53,311,761 | `8bff479cdcff2954b38407036736715241689686d2de590afa5a0c9535e543d2` |
+| `docker-compose.yml` | 193 | `4af1574f23b8f47e90f2ccf7c3096ab36951073d472218ac940370e08735993f` |
+| `SHA256SUMS` | 186 | `e0542240f83cff7ad61a676210ae5f26d3a6a9a08d33863c548613464e50e064` |
+
+The [release workflow](../.github/workflows/release.yml) started a
+[fresh Ubuntu runner](https://github.com/Hou-mingyuan/askledger-text2sql/actions/runs/52431651342)
+without checking out the repository. It downloaded all three public files,
+checked both entries in `SHA256SUMS` and loaded the image. With no model
+key, Dockerfile, build or image pull, the page title and all three GETs
+were correct. The unpaid totals query succeeded, the catalog request was
+rejected with HTTP 422, and the retry returned the same answer. Compose
+then removed the container and its network.
+
+The separate reviewer request returned HTTP 403 before a review could
+start. I checked a second anonymous download on Windows in the main
+session. All three files matched the tested artifact. I compared the
+packaged application sources and Compose file byte for byte with the tag,
+then extracted the application into a temporary directory. Using local
+Python dependencies, an ASGI client retrieved all 19 static files and
+matched all 174 rows against both the tagged answers and independent Python
+calculations on the shipped database. Its bytes were unchanged after the
+queries, guardrail rejection and recovery. Docker execution was verified
+on Linux. The [release transcript](evidence/step-4-release.txt) preserves
+both checks, with its [commit history](https://github.com/Hou-mingyuan/askledger-text2sql/commits/main/docs/evidence/step-4-release.txt).
+
+Step 4 ends with the runnable release and [hosting requirements](../README.md#requirements-for-a-future-public-demo).
+The owner will decide on a public host. I did not deploy the app or submit
+a contest entry.

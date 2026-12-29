@@ -1,0 +1,86 @@
+AskLedger v0.1.0 | 4d3188a5287721a496bfef4e01be2dd0ddb23598
+Published 2026-12-29T02:15:40Z | https://github.com/Hou-mingyuan/askledger-text2sql/releases/tag/v0.1.0
+
+Clean source rebuild on Ubuntu 24.04, selected output
+https://github.com/Hou-mingyuan/askledger-text2sql/actions/runs/52431333987
+The release uses the image saved in run 52430394997. This rebuild used
+the same image inputs. Its separately generated archive was not published.
+Ran 59 tests in 1.175s
+OK
+Demo SQL result accuracy = 20/20 (100.0%)
+Offline examples use bundled SQL. Model accuracy was not measured.
+Failed questions = 0
+Packaged UI Chrome 158.0.8127.88 and live FastAPI
+PASS 20 demo questions and 174 rows matched in Chrome
+PASS real POST /ask HTTP 422 {"detail":{"code":"query_rejected","message":"Only the five synthetic tables are available"}}
+PASS no page errors or external requests
+
+Public download on Ubuntu 24.04, no source checkout
+https://github.com/Hou-mingyuan/askledger-text2sql/actions/runs/52431651342
+Job output with runner prefixes, timestamps and shell metadata removed.
+The runner downloaded all three public files with curl and no credentials.
+
+Sequence from the release workflow
+$ sha256sum --check --strict SHA256SUMS
+askledger-0.1.0-linux-amd64.tar.gz: OK
+docker-compose.yml: OK
+$ docker image load -i askledger-0.1.0-linux-amd64.tar.gz
+Loaded image: askledger:0.1.0
+$ docker compose up --no-build --pull never --wait
+ Network askledger-text2sql_default  Creating
+ Network askledger-text2sql_default  Created
+ Container askledger-text2sql-askledger-1  Creating
+ Container askledger-text2sql-askledger-1  Created
+ Container askledger-text2sql-askledger-1  Starting
+ Container askledger-text2sql-askledger-1  Started
+ Container askledger-text2sql-askledger-1  Waiting
+ Container askledger-text2sql-askledger-1  Healthy
+$ docker compose ps
+NAME                             IMAGE             COMMAND                  SERVICE     CREATED         STATUS                   PORTS
+askledger-text2sql-askledger-1   askledger:0.1.0   "python -m uvicorn b…"   askledger   6 seconds ago   Up 6 seconds (healthy)   127.0.0.1:8000->8000/tcp
+$ curl -fsS http://127.0.0.1:8000/ | grep -F '<title>AskLedger'
+    <title>AskLedger · Query workspace</title>
+$ docker compose exec -T askledger python check_demo.py
+GET /health 200
+GET /schema 200
+GET /examples 200
+What is the total unpaid invoice amount by currency?
+POST /ask 200
+demo
+SELECT currency, ROUND(SUM(amount), 2) AS unpaid_amount
+FROM invoices WHERE status = 'unpaid'
+GROUP BY currency ORDER BY currency LIMIT 100
+[['CAD', 9283.74], ['EUR', 13125.98], ['USD', 10297.15]]
+POST /ask 422
+{'code': 'query_rejected', 'message': 'Only the five synthetic tables are available'}
+POST /ask 200
+PASS demo, guardrail and recovery
+$ docker compose down
+ Container askledger-text2sql-askledger-1  Stopping
+ Container askledger-text2sql-askledger-1  Stopped
+ Container askledger-text2sql-askledger-1  Removing
+ Container askledger-text2sql-askledger-1  Removed
+ Network askledger-text2sql_default  Removing
+ Network askledger-text2sql_default  Removed
+
+Separate download from the public release on Windows
+Sizes are in bytes, followed by the SHA-256 of each download.
+I read the application files from the saved Docker layers into a temporary
+directory and used local Python dependencies with an in-process ASGI client.
+The reference used eval/reference.py and eval/questions.json from v0.1.0.
+
+askledger-0.1.0-linux-amd64.tar.gz 53311761 8bff479cdcff2954b38407036736715241689686d2de590afa5a0c9535e543d2
+docker-compose.yml 193 4af1574f23b8f47e90f2ccf7c3096ab36951073d472218ac940370e08735993f
+SHA256SUMS 186 e0542240f83cff7ad61a676210ae5f26d3a6a9a08d33863c548613464e50e064
+Uncompressed archive bytes 153343488
+Image ID 565bde249adc33ec754b4944a2a6cf6fabcbb616963542d96e6846604f8dda92
+PASS application sources and Compose file match v0.1.0 byte for byte
+SQLite integrity [('ok',)]
+Foreign key issues []
+SQLite content [('CAD', 9283.74), ('EUR', 13125.98), ('USD', 10297.15)]
+PASS archive, image settings, application code and snapshot
+Verified static files 19
+POST /ask matched both the tagged expectations and Python reference calculations for 20 questions and 174 rows
+POST /ask guardrail 422 recovery 200
+PASS downloaded app via local ASGI, database unchanged
+2026-12-29T10:17:34.9969200+08:00
