@@ -1,0 +1,15 @@
+**
+!LICENSE
+!scripts/check_demo.py
+!backend/*.py
+!backend/requirements.txt
+!data/*.py
+!data/schema.sql
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/vite.config.js
+!frontend/index.html
+!frontend/public/ledger.svg
+!frontend/src/*.js
+!frontend/src/*.css
+!frontend/src/*.vue

@@ -394,6 +394,19 @@ matched all 174 rows and observed the real HTTP 422 rejection. The mobile,
 interrupted network, invalid input and retry checks passed. Simulated model
 responses were checked separately. The file digest stayed unchanged.
 
+**Packaged app and browser checks** [03f15f3](https://github.com/Hou-mingyuan/askledger-text2sql/commit/03f15f3b5fca232b4f0edafd2fb52819e53f78c7).
+
+### Build and exercise the container
+
+The Docker build uses a separate UI build stage, a restricted set of
+input files and a freshly seeded snapshot. Compose exposes only loopback
+and runs the service as a non-root user on a read-only filesystem. No
+host credentials, database or frontend build are mounted. The smoke test
+against the local server observed the three currency totals, a policy
+rejection and a successful retry. I will run the documented commands in
+GitHub Actions, including a reload of the saved image and a separate
+network-disabled check before publishing any release.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

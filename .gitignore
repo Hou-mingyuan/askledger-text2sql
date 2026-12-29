@@ -1,4 +1,7 @@
 .env
+.env.*
+!.env.example
+askledger-*.tar.gz
 __pycache__/
 *.pyc
 .venv/

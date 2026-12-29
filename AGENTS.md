@@ -62,4 +62,8 @@ API key. See `README.md` for scope and `docs/PLAN.md` for the schedule.
 - Run `python -m eval.run --mode demo` offline. Use `--mode model` only
   for a configured provider. Report both modes separately and preserve
   the per-question reasons for failures.
-- Run everything: `docker compose up` _(planned)_
+- From a clean source tree, run `docker compose up --build --wait` and
+  `docker compose exec -T askledger python check_demo.py`. With Chrome
+  and frontend dependencies installed, run `node tests/browser.mjs --packaged`
+  in `frontend/` to test the actual container at `http://127.0.0.1:8000`.
+  Stop the app with `docker compose down`.

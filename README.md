@@ -4,9 +4,52 @@ Ask questions about finance and supply-chain data in plain English, and get
 back **reviewable, read-only SQL** plus the result table — no hand-written
 queries, no blind trust in a chatbot answer.
 
-> Status: work in progress. Built as a solo project for the GeeksforGeeks ×
-> OpenAI "Build with Codex" workshop (December 2026). Target submission:
-> 19 January 2027.
+Built for the GeeksforGeeks × OpenAI Build with Codex workshop.
+[Evidence Pack](docs/EVIDENCE.md) · [20-question report](docs/evidence/step-2-evaluation.txt)
+
+## Start from a clean checkout
+
+Use Docker with Linux containers, Docker Compose with `--wait` support
+and a free TCP port 8000. The first build needs internet access to pull
+the base images and install packages. Docker builds Vue and generates the
+synthetic SQLite snapshot. No host Python, Node, database, `.env` file or
+API key is required. Compose passes no model settings from the host.
+
+Download and extract the source ZIP or run the following commands.
+
+```sh
+git clone https://github.com/Hou-mingyuan/askledger-text2sql.git
+cd askledger-text2sql
+```
+
+From the directory containing `docker-compose.yml`, start the app.
+
+```sh
+docker compose up --build --wait
+```
+
+Open [AskLedger](http://127.0.0.1:8000). In **Demo mode**, choose
+**What is the total unpaid invoice amount by currency?** and press
+**Run query**. Look for CAD 9283.74, EUR 13125.98 and USD 10297.15,
+plus the executed SQL ending in `LIMIT 100`. **Test guardrail** should
+clear the table and show why the catalog request was blocked. Choose
+another example to continue. Only the 20 listed questions have demo answers.
+
+To repeat the check from the terminal, run the bundled smoke test.
+
+```sh
+docker compose exec -T askledger python check_demo.py
+```
+
+It checks health, schema, demo mode, all three totals, HTTP 422 with
+`query_rejected` and a successful retry. Expect `PASS demo, guardrail and
+recovery`. If startup fails, check `docker compose ps -a` and
+`docker compose logs askledger`. Stop the app and remove its container
+and network when done.
+
+```sh
+docker compose down
+```
 
 ## The problem
 
@@ -40,7 +83,8 @@ instead of trusted.
 [Browser test output](docs/evidence/step-3-browser.txt) ·
 [Backend test output](docs/evidence/step-3-backend.txt)
 
-Start the [seeded API](AGENTS.md#commands-fill-in-as-they-land) on
+For local development without Docker, start the
+[seeded API](AGENTS.md#commands-fill-in-as-they-land) on
 `http://127.0.0.1:8000` with `LLM_API_KEY` unset. In another terminal
 with Node.js 24 and npm, run these commands from the repository root.
 
@@ -93,7 +137,7 @@ Missing configuration or service interruptions leave the run unscored.
   (key via environment variable only)
 - **Frontend:** Vue 3 single-page app, Vite, locally bundled fonts and icons
 - **Evaluation:** 20 questions with expected results, scored through FastAPI
-- Run the API and UI locally. Docker Compose is planned.
+- **Packaging** Docker Compose serves the UI and API together on loopback.
 
 ## Roadmap
 
@@ -103,7 +147,7 @@ Missing configuration or service interruptions leave the run unscored.
 - [x] Text2SQL pipeline with read-only guardrails + unit tests
 - [x] Vue 3 workspace with questions, examples, SQL, results and guardrail feedback
 - [x] 20-question evaluation set and offline accuracy report
-- [ ] Docker Compose + live demo deployment
+- [ ] Docker Compose and a verified runnable release
 - [ ] Codex Evidence Pack (see `docs/EVIDENCE.md`)
 
 ## Repository layout
@@ -113,6 +157,7 @@ backend/    FastAPI app: schema introspection, prompt, guardrails, execution
 frontend/   Vue 3 UI
 data/       schema.sql and the seed-data generator
 eval/       golden questions and the scoring script
+scripts/    checks against the running demo
 docs/       PLAN.md (schedule + checklist), EVIDENCE.md (Codex evidence log)
 AGENTS.md   working conventions for AI coding agents on this repo
 ```
