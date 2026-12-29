@@ -364,6 +364,36 @@ were left out of this step.
 
 **Screenshots and test transcripts** [4d42096](https://github.com/Hou-mingyuan/askledger-text2sql/commit/4d420967bea22670d825eb3588eaab9ab3cd31b7).
 
+## 2026-12-29 — Step 4, package and verify the release
+
+- **Goal** Deliver a runnable release, verify the README on a clean system
+  and give reviewers one index for all four steps.
+- **Model and effort** The current Codex thread reports `gpt-6.3-astra` and
+  `max`. I retained that setting to check the packaged service, its data
+  boundary and the release against the source. No model usage is estimated.
+- **Prompt** The owner approved step 4. Start the entire app with Docker
+  Compose, query the demo without a key, list deployment requirements and
+  leave the choice of a public host to the owner.
+- **Baseline** The local and public main branches both point to `045c0ab`.
+  There are no earlier releases. This Windows machine has no Docker engine
+  or installed WSL distribution. I will test the combined app locally on
+  drive D and use a fresh Linux runner in the public repository for Docker
+  verification. The runner will have no model credentials.
+
+### Serve the production UI alongside FastAPI
+
+The unchanged suite passed 57 tests. Two new web tests initially failed
+because the API factory could not serve a bundle. I added an explicit
+packaged entry point. It requires the built index and serves the bundle
+after registering API routes. The development API still runs on its own.
+The browser suite now accepts `--packaged` to skip the Vite preview proxy.
+
+On a newly generated local snapshot, all 59 Python tests passed and the
+scorer returned 20/20 for the offline demo. Chrome reached Uvicorn directly,
+matched all 174 rows and observed the real HTTP 422 rejection. The mobile,
+interrupted network, invalid input and retry checks passed. Simulated model
+responses were checked separately. The file digest stayed unchanged.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

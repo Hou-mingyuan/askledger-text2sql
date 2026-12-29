@@ -7,8 +7,9 @@ import { checkInteractions, checkSimulatedResponses } from './states.mjs'
 const { questions, as_of } = JSON.parse(await readFile('../eval/questions.json', 'utf8'))
 const desktop = { width: 1440, height: 1000 }
 const phone = { width: 390, height: 844 }
-const server = await preview({ preview: { host: '127.0.0.1', port: 0, strictPort: true } })
-const baseURL = 'http://127.0.0.1:' + server.httpServer.address().port
+const packaged = process.argv.includes('--packaged')
+const server = packaged ? null : await preview({ preview: { host: '127.0.0.1', port: 0, strictPort: true } })
+const baseURL = 'http://127.0.0.1:' + (packaged ? 8000 : server.httpServer.address().port)
 const browser = await chromium.launch({ channel: 'chrome' })
 const issues = []
 
@@ -108,7 +109,7 @@ async function narrowScreen(page) {
 }
 
 try {
-  console.log('Production build, Chrome', browser.version(), 'and live FastAPI')
+  console.log(packaged ? 'Packaged UI' : 'Production preview', 'Chrome', browser.version(), 'and live FastAPI')
   const page = await open(desktop)
   const examples = await (await page.request.get('/examples')).json()
   assert.equal(examples.mode, 'demo')
@@ -127,5 +128,5 @@ try {
   console.log('PASS no page errors or external requests')
 } finally {
   await browser.close()
-  await server.close()
+  await server?.close()
 }

@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from backend import demo, guardrails
@@ -43,7 +44,7 @@ def error(status: int, code: str, message: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code, "message": message})
 
 
-def create_app(path: Path, *, demo_only: bool = False) -> FastAPI:
+def create_app(path: Path, *, demo_only: bool = False, frontend: Path | None = None) -> FastAPI:
     app = FastAPI(title="AskLedger")
     model = None if demo_only else ChatModel.from_env()
 
@@ -111,7 +112,17 @@ def create_app(path: Path, *, demo_only: bool = False) -> FastAPI:
         except guardrails.InvalidQuery as exc:
             raise error(422, "invalid_query", str(exc)) from None
 
+    if frontend is not None:
+        if not (frontend / "index.html").is_file():
+            raise FileNotFoundError("Build the Vue frontend before starting the packaged app")
+        # The root mount must come after the API routes.
+        app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")
     return app
+
+
+def web_app() -> FastAPI:
+    dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+    return create_app(database_path(), frontend=dist)
 
 
 app = create_app(database_path())
