@@ -407,6 +407,32 @@ rejection and a successful retry. I will run the documented commands in
 GitHub Actions, including a reload of the saved image and a separate
 network-disabled check before publishing any release.
 
+**Build, Compose and smoke test** [4cdb55b](https://github.com/Hou-mingyuan/askledger-text2sql/commit/4cdb55b1e8e6a619fb08957c493b90524e405ddd).
+
+### Verify the README on a clean Linux runner
+
+[The first build](https://github.com/Hou-mingyuan/askledger-text2sql/actions/runs/52430394997)
+used Ubuntu 24.04, Docker 28.0.4 and Compose v2.38.2. There was no key,
+`.env` file, database or frontend build. `docker compose up --build --wait`
+reported a healthy service on `127.0.0.1:8000`. I ran the same check inside
+the container and through the published loopback port.
+
+| Check | Observed result |
+| --- | --- |
+| [Start, query and recovery](evidence/step-4-compose.txt) | All three GETs returned 200. The unpaid totals were CAD 9283.74, EUR 13125.98 and USD 10297.15. The catalog question returned 422 with `query_rejected`. Repeating the original question returned the identical answer. |
+| [Python and Chrome logs](evidence/step-4-tests.txt) | All 59 tests passed. The offline scorer passed all 20 questions. Chrome checked the packaged UI against all 174 rows, including recovery after a browser disconnect. |
+| [Saved image](evidence/step-4-compose.txt) | The job removed the image, loaded the archive and started with `--no-build --pull never`. The same checks passed again. A separate read-only container ran them with `--network none`. |
+
+The first local artifact download ended early with an unexpected EOF. A
+fresh download matched the runner's SHA-256 values for the compressed
+image and Compose file. I inspected the saved layers without installing
+Docker on the Windows host. The runtime used UID and GID 10001. The app
+files included the compiled assets, license notices and read-only seed,
+with no local environment file or evaluation fixtures. The packaged
+Python sources matched the repository. SQLite reported `ok` and no foreign
+key errors. The release workflow will download the public assets on a new
+runner without a source checkout.
+
 <!-- Template for future entries:
 ## YYYY-MM-DD — <stage>: <short title>
 - **Stage:**

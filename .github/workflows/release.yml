@@ -1,0 +1,34 @@
+name: Verify published download
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  download:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download the public files without a checkout
+        run: |
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          archive="askledger-${GITHUB_REF_NAME#v}-linux-amd64.tar.gz"
+          for file in "$archive" docker-compose.yml SHA256SUMS; do
+            curl -fsSL --retry 3 "$base/$file" -o "$file"
+          done
+          sha256sum --check --strict SHA256SUMS
+          docker image load -i "$archive"
+      - name: Start the download without building or pulling
+        shell: bash
+        run: |
+          test ! -e Dockerfile
+          test -z "${LLM_API_KEY:-}"
+          docker compose up --no-build --pull never --wait
+          docker compose ps
+          curl -fsS http://127.0.0.1:8000/ | grep -F '<title>AskLedger'
+          docker compose exec -T askledger python check_demo.py
+      - name: Stop the downloaded app
+        if: always()
+        run: docker compose down

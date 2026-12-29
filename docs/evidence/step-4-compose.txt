@@ -1,0 +1,98 @@
+AskLedger | Ubuntu 24.04 | 4cdb55b1e8e6a619fb08957c493b90524e405ddd
+https://github.com/Hou-mingyuan/askledger-text2sql/actions/runs/52430394997
+Selected job output with timestamps, runner prefixes and blank lines removed.
+
+The workflow checks for an empty key and no .env, local database or built UI.
+$ docker version --format '{{.Server.Version}}'
+28.0.4
+$ docker compose version
+Docker Compose version v2.38.2
+$ docker compose up --build --wait
+#20 0.190 Synthetic snapshot as of 2026-12-28
+#20 0.190 suppliers 12
+#20 0.190 purchase_orders 216
+#20 0.190 invoices 183
+#20 0.190 payments 185
+#20 0.190 inventory 60
+#24 writing image sha256:565bde249adc33ec754b4944a2a6cf6fabcbb616963542d96e6846604f8dda92 done
+ Container askledger-text2sql-askledger-1  Healthy
+$ docker compose ps
+NAME                             IMAGE             COMMAND                  SERVICE     CREATED         STATUS                   PORTS
+askledger-text2sql-askledger-1   askledger:0.1.0   "python -m uvicorn b…"   askledger   6 seconds ago   Up 5 seconds (healthy)   127.0.0.1:8000->8000/tcp
+
+$ docker compose exec -T askledger python check_demo.py
+GET /health 200
+GET /schema 200
+GET /examples 200
+What is the total unpaid invoice amount by currency?
+POST /ask 200
+demo
+SELECT currency, ROUND(SUM(amount), 2) AS unpaid_amount
+FROM invoices WHERE status = 'unpaid'
+GROUP BY currency ORDER BY currency LIMIT 100
+[['CAD', 9283.74], ['EUR', 13125.98], ['USD', 10297.15]]
+POST /ask 422
+{'code': 'query_rejected', 'message': 'Only the five synthetic tables are available'}
+POST /ask 200
+PASS demo, guardrail and recovery
+
+$ python3 scripts/check_demo.py
+GET /health 200
+GET /schema 200
+GET /examples 200
+What is the total unpaid invoice amount by currency?
+POST /ask 200
+demo
+SELECT currency, ROUND(SUM(amount), 2) AS unpaid_amount
+FROM invoices WHERE status = 'unpaid'
+GROUP BY currency ORDER BY currency LIMIT 100
+[['CAD', 9283.74], ['EUR', 13125.98], ['USD', 10297.15]]
+POST /ask 422
+{'code': 'query_rejected', 'message': 'Only the five synthetic tables are available'}
+POST /ask 200
+PASS demo, guardrail and recovery
+
+Image platform, runtime user, checksums, removal and reload
+linux/amd64 10001:10001
+8bff479cdcff2954b38407036736715241689686d2de590afa5a0c9535e543d2  askledger-0.1.0-linux-amd64.tar.gz
+4af1574f23b8f47e90f2ccf7c3096ab36951073d472218ac940370e08735993f  docker-compose.yml
+Untagged: askledger:0.1.0
+Deleted: sha256:565bde249adc33ec754b4944a2a6cf6fabcbb616963542d96e6846604f8dda92
+Loaded image: askledger:0.1.0
+$ docker compose up --no-build --pull never --wait
+ Container askledger-text2sql-askledger-1  Healthy
+$ docker compose exec -T askledger python check_demo.py
+GET /health 200
+GET /schema 200
+GET /examples 200
+What is the total unpaid invoice amount by currency?
+POST /ask 200
+demo
+SELECT currency, ROUND(SUM(amount), 2) AS unpaid_amount
+FROM invoices WHERE status = 'unpaid'
+GROUP BY currency ORDER BY currency LIMIT 100
+[['CAD', 9283.74], ['EUR', 13125.98], ['USD', 10297.15]]
+POST /ask 422
+{'code': 'query_rejected', 'message': 'Only the five synthetic tables are available'}
+POST /ask 200
+PASS demo, guardrail and recovery
+$ docker compose down
+ Container askledger-text2sql-askledger-1  Removed
+ Network askledger-text2sql_default  Removed
+
+Standalone container with --network none --read-only --pull never
+$ docker exec offline python check_demo.py
+GET /health 200
+GET /schema 200
+GET /examples 200
+What is the total unpaid invoice amount by currency?
+POST /ask 200
+demo
+SELECT currency, ROUND(SUM(amount), 2) AS unpaid_amount
+FROM invoices WHERE status = 'unpaid'
+GROUP BY currency ORDER BY currency LIMIT 100
+[['CAD', 9283.74], ['EUR', 13125.98], ['USD', 10297.15]]
+POST /ask 422
+{'code': 'query_rejected', 'message': 'Only the five synthetic tables are available'}
+POST /ask 200
+PASS demo, guardrail and recovery
